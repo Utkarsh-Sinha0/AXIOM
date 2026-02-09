@@ -1,0 +1,563 @@
+{
+  "version": 1,
+  "scope": "junction_forms",
+  "notes": [
+    "Designs are cataloged as proven families, but may have different support levels in this system.",
+    "Support levels indicate implementation fidelity: SUMO_MUTABLE (simulation/control mutation), PARAMETRIC_APPROX (engineering approximation), SVG_ONLY (visual concept only).",
+    "Jurisdiction handling in v1 is: India (LHT) vs Global default (RHT)."
+  ],
+  "designs": [
+    {
+      "design_family_id": "signal_pretimed",
+      "display_name": "Signalized Intersection (Pretimed)",
+      "kind": "junction_form",
+      "group": "signalized",
+      "support_level": "SUMO_MUTABLE",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "signalized",
+      "summary": "Fixed-time signal control with defined phase plan; good for consistent peak patterns.",
+      "applicability": {
+        "approaches_supported": [3, 4],
+        "contexts": ["urban", "highway", "junction"],
+        "notes": [
+          "Best where demand patterns are stable.",
+          "Enables corridor coordination and predictable progression."
+        ]
+      },
+      "references_query": "pretimed signalized intersection phase timing design standards"
+    },
+    {
+      "design_family_id": "signal_actuated",
+      "display_name": "Signalized Intersection (Actuated)",
+      "kind": "junction_form",
+      "group": "signalized",
+      "support_level": "SUMO_MUTABLE",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "signalized",
+      "summary": "Demand-responsive signal control using detectors; reduces delay under variable demand.",
+      "applicability": {
+        "approaches_supported": [3, 4],
+        "contexts": ["urban", "junction"],
+        "notes": [
+          "Useful when volumes fluctuate and side-street demand is intermittent.",
+          "Requires reliable detection and controller configuration."
+        ]
+      },
+      "references_query": "actuated traffic signal design green extension gap-out max-out standards"
+    },
+    {
+      "design_family_id": "signal_adaptive",
+      "display_name": "Signalized Intersection (Adaptive)",
+      "kind": "junction_form",
+      "group": "signalized",
+      "support_level": "PARAMETRIC_APPROX",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "signalized",
+      "summary": "Adaptive timing plans that adjust splits/offsets to current conditions; requires field integration.",
+      "applicability": {
+        "approaches_supported": [3, 4],
+        "contexts": ["urban"],
+        "notes": [
+          "High benefit on coordinated corridors.",
+          "Depends on detector coverage and communications."
+        ]
+      },
+      "references_query": "adaptive signal control split offset optimization standards"
+    },
+    {
+      "design_family_id": "all_way_stop",
+      "display_name": "All-Way Stop Control",
+      "kind": "junction_form",
+      "group": "unsignalized",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "cross",
+      "summary": "Stop control on all approaches; suitable for low speeds and moderate balanced volumes.",
+      "applicability": {
+        "approaches_supported": [3, 4],
+        "contexts": ["urban", "rural"],
+        "notes": [
+          "Not suitable for high-speed or high-volume arterials.",
+          "Pedestrian crossing opportunity improves due to stops, but queues may grow under peak demand."
+        ]
+      },
+      "references_query": "all-way stop control warrants and performance criteria"
+    },
+    {
+      "design_family_id": "two_way_stop",
+      "display_name": "Two-Way Stop Control (TWSC)",
+      "kind": "junction_form",
+      "group": "unsignalized",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "t",
+      "summary": "Stop control on minor street only; appropriate where mainline priority is maintained.",
+      "applicability": {
+        "approaches_supported": [3, 4],
+        "contexts": ["urban", "rural", "highway"],
+        "notes": [
+          "Turn lanes and sight distance strongly influence safety.",
+          "May require protected turn treatments if crash patterns exist."
+        ]
+      },
+      "references_query": "two-way stop control intersection design sight distance left-turn right-turn safety"
+    },
+    {
+      "design_family_id": "mini_roundabout",
+      "display_name": "Mini Roundabout",
+      "kind": "junction_form",
+      "group": "roundabout",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "roundabout",
+      "summary": "Compact roundabout with traversable central island; useful where footprint is constrained.",
+      "applicability": {
+        "approaches_supported": [3, 4],
+        "contexts": ["urban"],
+        "notes": [
+          "Best at low speeds; heavy vehicles may traverse the central island.",
+          "Approach deflection is critical for speed control."
+        ]
+      },
+      "references_query": "mini roundabout design entry deflection truck apron standards"
+    },
+    {
+      "design_family_id": "single_lane_roundabout",
+      "display_name": "Single-Lane Roundabout",
+      "kind": "junction_form",
+      "group": "roundabout",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "roundabout",
+      "summary": "Standard single-lane roundabout; strong safety benefits vs signals in many contexts.",
+      "applicability": {
+        "approaches_supported": [3, 4, 5],
+        "contexts": ["urban", "rural"],
+        "notes": [
+          "Works well for moderate volumes and balanced flows.",
+          "Pedestrian crossings are typically set back from the yield line."
+        ]
+      },
+      "references_query": "single lane roundabout design entry capacity pedestrian crossing setback"
+    },
+    {
+      "design_family_id": "multi_lane_roundabout",
+      "display_name": "Multi-Lane Roundabout",
+      "kind": "junction_form",
+      "group": "roundabout",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "roundabout",
+      "summary": "Higher capacity roundabout; increases complexity and requires strict lane discipline.",
+      "applicability": {
+        "approaches_supported": [4, 5],
+        "contexts": ["urban", "highway"],
+        "notes": [
+          "Requires clear lane markings and signing.",
+          "Consider turbo roundabout when weaving risk is high."
+        ]
+      },
+      "references_query": "multi lane roundabout lane assignment signing marking design standards"
+    },
+    {
+      "design_family_id": "turbo_roundabout",
+      "display_name": "Turbo Roundabout",
+      "kind": "junction_form",
+      "group": "roundabout",
+      "support_level": "PARAMETRIC_APPROX",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "turbo_roundabout",
+      "summary": "Spiral lane roundabout that reduces weaving; improves safety and capacity when properly designed.",
+      "applicability": {
+        "approaches_supported": [4, 5],
+        "contexts": ["urban", "highway"],
+        "notes": [
+          "Uses raised lane separators or markings to enforce paths.",
+          "Needs sufficient footprint for spiral geometry."
+        ]
+      },
+      "references_query": "turbo roundabout spiral lane separator design safety capacity"
+    },
+    {
+      "design_family_id": "ddi",
+      "display_name": "Diverging Diamond Interchange (DDI)",
+      "kind": "junction_form",
+      "group": "interchange",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "ddi",
+      "summary": "Interchange form that shifts traffic to reduce left-turn conflicts at ramp terminals.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["highway"],
+        "notes": [
+          "Works best where ramp terminal left-turn demand is heavy.",
+          "Requires clear signing and markings due to crossover."
+        ]
+      },
+      "references_query": "diverging diamond interchange design ramp terminal signal phases safety capacity"
+    },
+    {
+      "design_family_id": "spui",
+      "display_name": "Single Point Urban Interchange (SPUI)",
+      "kind": "junction_form",
+      "group": "interchange",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "spui",
+      "summary": "Interchange form with a single large signalized intersection controlling all ramps and cross street.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["highway", "urban"],
+        "notes": [
+          "High capacity but requires large footprint and complex signal phasing.",
+          "Pedestrian accommodation can be challenging; provide protected crossings."
+        ]
+      },
+      "references_query": "single point urban interchange SPUI design signal phasing pedestrian accommodation"
+    },
+    {
+      "design_family_id": "diamond_interchange",
+      "display_name": "Diamond Interchange",
+      "kind": "junction_form",
+      "group": "interchange",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "grade_separated",
+      "summary": "Basic interchange with ramp terminals at the cross road; common and space-efficient.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["highway"],
+        "notes": [
+          "Ramp terminal spacing and queue storage are key.",
+          "Often paired with ramp metering or signal coordination."
+        ]
+      },
+      "references_query": "diamond interchange design ramp spacing queue storage signal coordination"
+    },
+    {
+      "design_family_id": "folded_diamond_interchange",
+      "display_name": "Folded Diamond Interchange",
+      "kind": "junction_form",
+      "group": "interchange",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "grade_separated",
+      "summary": "Diamond interchange with ramps on one side due to constraints or adjacent development.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["highway"],
+        "notes": [
+          "Used when one side is constrained (river/rail/development).",
+          "May increase weaving on the remaining side."
+        ]
+      },
+      "references_query": "folded diamond interchange design constraints weaving analysis"
+    },
+    {
+      "design_family_id": "cloverleaf",
+      "display_name": "Cloverleaf Interchange",
+      "kind": "junction_form",
+      "group": "interchange",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "cloverleaf",
+      "summary": "Free-flow loops for all left turns; introduces weaving segments that can be problematic at high volumes.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["highway"],
+        "notes": [
+          "Weaving sections often become bottlenecks; consider collector-distributor roads or alternatives.",
+          "Large footprint."
+        ]
+      },
+      "references_query": "cloverleaf interchange weaving segment design collector distributor standards"
+    },
+    {
+      "design_family_id": "parclo",
+      "display_name": "Partial Cloverleaf (Parclo)",
+      "kind": "junction_form",
+      "group": "interchange",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "cloverleaf",
+      "summary": "Partial cloverleaf reduces weaving compared to full cloverleaf; common retrofit option.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["highway"],
+        "notes": [
+          "Select loop/quadrant based on demand and constraints.",
+          "Signal spacing and storage still matter."
+        ]
+      },
+      "references_query": "partial cloverleaf parclo design ramp terminal spacing storage"
+    },
+    {
+      "design_family_id": "trumpet",
+      "display_name": "Trumpet Interchange",
+      "kind": "junction_form",
+      "group": "interchange",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "trumpet",
+      "summary": "Interchange form for a freeway ending at another freeway or arterial; includes one loop ramp.",
+      "applicability": {
+        "approaches_supported": [3],
+        "contexts": ["highway"],
+        "notes": [
+          "Useful for T-interchange connections.",
+          "Loop ramp design speed and radii are critical."
+        ]
+      },
+      "references_query": "trumpet interchange loop ramp radius design speed standards"
+    },
+    {
+      "design_family_id": "directional_t",
+      "display_name": "Directional T Interchange",
+      "kind": "junction_form",
+      "group": "interchange",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "grade_separated",
+      "summary": "High-speed free-flow ramps for dominant movements at a T-interchange; typically higher cost.",
+      "applicability": {
+        "approaches_supported": [3],
+        "contexts": ["highway"],
+        "notes": [
+          "Used where high turning volumes justify directional ramps.",
+          "Structure cost and right-of-way are major constraints."
+        ]
+      },
+      "references_query": "directional T interchange ramp design standards"
+    },
+    {
+      "design_family_id": "flyover",
+      "display_name": "Flyover / Grade-Separated Turn",
+      "kind": "junction_form",
+      "group": "grade_separated",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "flyover",
+      "summary": "Grade-separated treatment for one or more movements; reduces conflicts but may shift bottlenecks downstream.",
+      "applicability": {
+        "approaches_supported": [3, 4],
+        "contexts": ["urban", "highway"],
+        "notes": [
+          "Evaluate downstream capacity and queue storage.",
+          "Consider pedestrian/cyclist impacts and crossings."
+        ]
+      },
+      "references_query": "flyover grade separation intersection capacity downstream queue storage"
+    },
+    {
+      "design_family_id": "grade_separated",
+      "display_name": "Grade Separated (Generic)",
+      "kind": "junction_form",
+      "group": "grade_separated",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "grade_separated",
+      "summary": "Generic grade separation where at-grade conflicts are removed; used for high volume/speed corridors.",
+      "applicability": {
+        "approaches_supported": [3, 4],
+        "contexts": ["highway"],
+        "notes": [
+          "Select interchange form based on dominant turning movements and right-of-way.",
+          "Safety benefits depend on ramp design and speed management."
+        ]
+      },
+      "references_query": "grade separation interchange selection criteria dominant turning movements"
+    },
+    {
+      "design_family_id": "mut",
+      "display_name": "Median U-Turn (MUT)",
+      "kind": "junction_form",
+      "group": "alternative_intersection",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "mut",
+      "summary": "Relocates left turns to downstream U-turns to simplify signals and reduce conflict points.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["urban", "highway"],
+        "notes": [
+          "Requires median width and U-turn storage.",
+          "Access management and spacing are key."
+        ]
+      },
+      "references_query": "median u-turn MUT intersection design median width u-turn spacing storage"
+    },
+    {
+      "design_family_id": "rcut",
+      "display_name": "Restricted Crossing U-Turn (RCUT / Superstreet)",
+      "kind": "junction_form",
+      "group": "alternative_intersection",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "rcut",
+      "summary": "Prohibits direct minor-street crossing and left turns; uses right-turn then U-turn movements.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["highway", "rural", "urban"],
+        "notes": [
+          "Strong safety benefits on high-speed divided arterials.",
+          "Needs adequate U-turn spacing and median openings."
+        ]
+      },
+      "references_query": "RCUT superstreet intersection design safety high-speed arterial u-turn spacing"
+    },
+    {
+      "design_family_id": "jughandle",
+      "display_name": "Jughandle",
+      "kind": "junction_form",
+      "group": "alternative_intersection",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "jughandle",
+      "summary": "Relocates turns to a ramp-like roadway to reduce conflicts at the main intersection.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["urban", "suburban"],
+        "notes": [
+          "Best where right-of-way exists for the jughandle ramp.",
+          "Pedestrian routing must be designed carefully."
+        ]
+      },
+      "references_query": "jughandle intersection design safety operations pedestrian routing"
+    },
+    {
+      "design_family_id": "cfi",
+      "display_name": "Continuous Flow Intersection (CFI)",
+      "kind": "junction_form",
+      "group": "alternative_intersection",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "cfi",
+      "summary": "Moves left-turn conflicts away from the main intersection using displaced turn lanes.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["urban", "highway"],
+        "notes": [
+          "Increases capacity by reducing critical phase conflicts.",
+          "Requires substantial right-of-way and clear wayfinding."
+        ]
+      },
+      "references_query": "continuous flow intersection CFI displaced left turn design signal phasing"
+    },
+    {
+      "design_family_id": "bowtie",
+      "display_name": "Bowtie Intersection",
+      "kind": "junction_form",
+      "group": "alternative_intersection",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "bowtie",
+      "summary": "Splits intersection into two smaller signalized junctions connected by one-way roadways.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["urban"],
+        "notes": [
+          "Can improve progression and reduce conflict density.",
+          "Needs careful access management and pedestrian connectivity."
+        ]
+      },
+      "references_query": "bowtie intersection design two signals one-way connectors safety operations"
+    },
+    {
+      "design_family_id": "quadrant_roadway",
+      "display_name": "Quadrant Roadway Intersection (QRI)",
+      "kind": "junction_form",
+      "group": "alternative_intersection",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "bowtie",
+      "summary": "Uses a connector road in one quadrant to accommodate turning movements away from the main intersection.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["urban", "suburban"],
+        "notes": [
+          "Useful when a single quadrant has available right-of-way.",
+          "Reduces signal phase complexity at the main intersection."
+        ]
+      },
+      "references_query": "quadrant roadway intersection QRI design turning movement relocation"
+    },
+    {
+      "design_family_id": "seagull",
+      "display_name": "Seagull (Continuous T) Intersection",
+      "kind": "junction_form",
+      "group": "channelized",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "t",
+      "summary": "Channelized T-intersection that separates turning paths to reduce conflicts and delay.",
+      "applicability": {
+        "approaches_supported": [3],
+        "contexts": ["rural", "highway"],
+        "notes": [
+          "Often used on high-speed rural roads to manage turns.",
+          "Geometry must enforce appropriate speeds on channelized paths."
+        ]
+      },
+      "references_query": "seagull intersection continuous T channelization design speed control"
+    },
+    {
+      "design_family_id": "channelized_t",
+      "display_name": "Channelized T-Intersection",
+      "kind": "junction_form",
+      "group": "channelized",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "t",
+      "summary": "Adds islands/lanes to separate turning movements; can improve safety when designed with proper radii.",
+      "applicability": {
+        "approaches_supported": [3],
+        "contexts": ["urban", "rural", "highway"],
+        "notes": [
+          "Right-of-way and pedestrian paths must be addressed.",
+          "Turning radii depend on design vehicle mix."
+        ]
+      },
+      "references_query": "channelized T intersection design islands turning radii design vehicle"
+    },
+    {
+      "design_family_id": "slip_lane_free_turn",
+      "display_name": "Slip Lane (Free Turn)",
+      "kind": "junction_form",
+      "group": "channelized",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "cross",
+      "summary": "Channelized free-turn movement via slip lane; can reduce delay but may increase pedestrian risk if uncontrolled.",
+      "applicability": {
+        "approaches_supported": [3, 4],
+        "contexts": ["urban", "highway"],
+        "notes": [
+          "Provide pedestrian refuge and yield control; consider signalization where volumes are high.",
+          "Driving-side affects which turn is typically 'free' (LHT: left; RHT: right)."
+        ]
+      },
+      "references_query": "slip lane free right turn design pedestrian refuge yield control"
+    },
+    {
+      "design_family_id": "u_turn_bay",
+      "display_name": "Median U-Turn Bay / Storage",
+      "kind": "junction_form",
+      "group": "turning_treatment",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "mut",
+      "summary": "Dedicated U-turn bay and storage to reduce blocking and improve turn safety on divided corridors.",
+      "applicability": {
+        "approaches_supported": [4],
+        "contexts": ["highway", "urban"],
+        "notes": [
+          "Storage length should be sized to peak demand to avoid spillback.",
+          "Median width and signing are critical."
+        ]
+      },
+      "references_query": "u-turn bay storage length design median opening signing"
+    }
+  ]
+}
+

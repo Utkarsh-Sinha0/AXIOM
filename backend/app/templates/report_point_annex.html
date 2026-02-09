@@ -1,0 +1,60 @@
+<h3>{{ point.location_label }} - Job {{ point.job_id }}</h3>
+<div class="small">{{ point.summary }}</div>
+<table>
+  <tr>
+    <th>Compliance Score</th>
+    <th>Delay Reduction</th>
+    <th>Queue Reduction</th>
+    <th>Throughput Gain</th>
+    <th>Accident Reduction</th>
+  </tr>
+  <tr>
+    <td>{{ point.compliance_score if point.compliance_score is not none else "N/A" }}</td>
+    <td>{{ point.report_data.impact_summary.delay_reduction_pct if point.report_data.impact_summary else "N/A" }}%</td>
+    <td>{{ point.report_data.impact_summary.queue_reduction_pct if point.report_data.impact_summary else "N/A" }}%</td>
+    <td>{{ point.report_data.impact_summary.throughput_gain_pct if point.report_data.impact_summary else "N/A" }}%</td>
+    <td>{{ point.report_data.impact_summary.accident_reduction_pct if point.report_data.impact_summary else "N/A" }}%</td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <th>Geometry Mode</th>
+    <th>Fidelity Grade</th>
+    <th>Coverage</th>
+    <th>Mean Offset</th>
+    <th>Fallback</th>
+  </tr>
+  <tr>
+    <td>{{ point.report_data.geometry_fidelity.geometry_mode if point.report_data.geometry_fidelity else "N/A" }}</td>
+    <td>{{ point.report_data.geometry_fidelity.fidelity_grade if point.report_data.geometry_fidelity else "N/A" }}</td>
+    <td>{{ point.report_data.geometry_fidelity.centerline_coverage_pct if point.report_data.geometry_fidelity else "N/A" }}%</td>
+    <td>{{ point.report_data.geometry_fidelity.mean_offset_m if point.report_data.geometry_fidelity else "N/A" }} m</td>
+    <td>{{ "Yes" if point.report_data.geometry_fidelity and point.report_data.geometry_fidelity.geometry_fallback_used else "No" }}</td>
+  </tr>
+</table>
+
+{% if point.report_data.report_claims %}
+<table>
+  <tr>
+    <th>Claim</th>
+    <th>Evidence Type</th>
+    <th>Citations</th>
+  </tr>
+  {% for claim in point.report_data.report_claims %}
+  <tr>
+    <td>{{ claim.claim_text }}</td>
+    <td>{{ claim.evidence_type }}</td>
+    <td>
+      {% if claim.citations %}
+        {% for cite in claim.citations %}
+          {{ cite.doc_id }}{% if cite.page %} p.{{ cite.page }}{% endif %}{% if cite.chunk_id %} ({{ cite.chunk_id }}){% endif %}{% if not loop.last %}; {% endif %}
+        {% endfor %}
+      {% else %}
+        No citation
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}

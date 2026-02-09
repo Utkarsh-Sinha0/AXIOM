@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "scope": "junction_forms",
+  "designs": [
+    {
+      "design_family_id": "signal_nema",
+      "display_name": "Signalized Intersection (Fixed-Time Phasing)",
+      "kind": "junction_form",
+      "group": "signalized",
+      "support_level": "SUMO_MUTABLE",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "signalized",
+      "summary": "Fixed-time signal phasing and coordination. Suitable for high-volume multi-approach junctions where a signal controller is warranted.",
+      "applicability": {
+        "approaches": [3, 4, 5],
+        "volume_vph_range": [1000, 6000],
+        "footprint": "Uses existing right-of-way when possible",
+        "notes": ["Best when turning movements can be clearly assigned phases"]
+      },
+      "references_query": "fixed time signal phasing intersection"
+    },
+    {
+      "design_family_id": "signal_actuated",
+      "display_name": "Signalized Intersection (Actuated Timing)",
+      "kind": "junction_form",
+      "group": "signalized",
+      "support_level": "SUMO_MUTABLE",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "signalized",
+      "summary": "Actuated/adaptive-style timing intent (implemented as control mutation in SUMO for evaluation). Useful under variable demand and strong peak/off-peak swings.",
+      "applicability": {
+        "approaches": [3, 4, 5],
+        "volume_vph_range": [800, 6500],
+        "footprint": "Uses existing right-of-way when possible",
+        "notes": ["Performance depends on detector/actuation configuration and demand variability"]
+      },
+      "references_query": "actuated signal timing intersection"
+    },
+
+    {
+      "design_family_id": "mini_roundabout",
+      "display_name": "Mini Roundabout",
+      "kind": "junction_form",
+      "group": "roundabout",
+      "support_level": "PARAMETRIC_APPROX",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "mini_roundabout",
+      "summary": "Compact roundabout for constrained urban junctions. Improves safety by lowering speeds and reducing severe conflict angles.",
+      "applicability": {
+        "approaches": [3, 4],
+        "volume_vph_range": [400, 2500],
+        "footprint": "Compact; suitable where full roundabout radius is constrained",
+        "notes": ["Pedestrian treatment and deflection geometry are critical"]
+      },
+      "references_query": "mini roundabout design guidance"
+    },
+    {
+      "design_family_id": "standard_roundabout",
+      "display_name": "Standard Roundabout",
+      "kind": "junction_form",
+      "group": "roundabout",
+      "support_level": "PARAMETRIC_APPROX",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "roundabout",
+      "summary": "Single- or multi-lane roundabout for at-grade junctions; often improves safety and can improve operations under balanced flows.",
+      "applicability": {
+        "approaches": [3, 4, 5],
+        "volume_vph_range": [800, 4500],
+        "footprint": "Moderate; may require central island + splitter islands",
+        "notes": ["Capacity depends on entry geometry and circulating flow balance"]
+      },
+      "references_query": "roundabout capacity and geometry design"
+    },
+    {
+      "design_family_id": "turbo_roundabout",
+      "display_name": "Turbo Roundabout",
+      "kind": "junction_form",
+      "group": "roundabout",
+      "support_level": "PARAMETRIC_APPROX",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "turbo_roundabout",
+      "summary": "Lane-guided roundabout with physical separation to reduce weaving. Intended for higher volumes than a standard single-lane roundabout.",
+      "applicability": {
+        "approaches": [3, 4],
+        "volume_vph_range": [1500, 6500],
+        "footprint": "Moderate to large; requires disciplined lane assignment",
+        "notes": ["Requires clear signing/markings and robust approach channelization"]
+      },
+      "references_query": "turbo roundabout design"
+    },
+
+    {
+      "design_family_id": "mut",
+      "display_name": "Median U-Turn (MUT)",
+      "kind": "junction_form",
+      "group": "alternative_intersection",
+      "support_level": "PARAMETRIC_APPROX",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "mut",
+      "summary": "Relocates left turns to downstream U-turns to reduce direct conflict points at the main junction.",
+      "applicability": {
+        "approaches": [4],
+        "volume_vph_range": [1200, 6500],
+        "footprint": "Requires median and U-turn storage space",
+        "notes": ["May increase path length for some movements"]
+      },
+      "references_query": "median u-turn intersection safety capacity"
+    },
+    {
+      "design_family_id": "rcut",
+      "display_name": "Restricted Crossing U-Turn (RCUT)",
+      "kind": "junction_form",
+      "group": "alternative_intersection",
+      "support_level": "PARAMETRIC_APPROX",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "rcut",
+      "summary": "Eliminates minor-road through/left movements; reroutes via right turns and downstream U-turns to reduce severe conflicts.",
+      "applicability": {
+        "approaches": [4],
+        "volume_vph_range": [1200, 7500],
+        "footprint": "Requires median and U-turn storage space",
+        "notes": ["Strong safety benefits; access management is key"]
+      },
+      "references_query": "restricted crossing u-turn intersection"
+    },
+    {
+      "design_family_id": "jughandle",
+      "display_name": "Jughandle",
+      "kind": "junction_form",
+      "group": "alternative_intersection",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "jughandle",
+      "summary": "Moves turning traffic onto a ramp/loop to simplify signal phases and reduce conflicts at the main junction.",
+      "applicability": {
+        "approaches": [4],
+        "volume_vph_range": [1000, 6500],
+        "footprint": "Requires extra right-of-way for ramps/loops",
+        "notes": ["Detailed design depends heavily on corridor frontage constraints"]
+      },
+      "references_query": "jughandle intersection design"
+    },
+    {
+      "design_family_id": "bowtie",
+      "display_name": "Bowtie Intersection",
+      "kind": "junction_form",
+      "group": "alternative_intersection",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "bowtie",
+      "summary": "Redirects left turns to side street intersections to reduce conflicts at the main crossing.",
+      "applicability": {
+        "approaches": [4],
+        "volume_vph_range": [1200, 6500],
+        "footprint": "Requires parallel side street connectivity",
+        "notes": ["Works best where side streets can accommodate diverted volumes"]
+      },
+      "references_query": "bowtie intersection"
+    },
+    {
+      "design_family_id": "cfi",
+      "display_name": "Continuous Flow Intersection (CFI)",
+      "kind": "junction_form",
+      "group": "alternative_intersection",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "cfi",
+      "summary": "Moves left-turn conflicts away from the main junction using displaced left-turn lanes, improving throughput at the main signal.",
+      "applicability": {
+        "approaches": [4],
+        "volume_vph_range": [2000, 9000],
+        "footprint": "Requires displaced left-turn storage and median space",
+        "notes": ["Signal coordination is critical for performance"]
+      },
+      "references_query": "continuous flow intersection"
+    },
+
+    {
+      "design_family_id": "ddi",
+      "display_name": "Diverging Diamond Interchange (DDI)",
+      "kind": "junction_form",
+      "group": "grade_separated",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "ddi",
+      "summary": "Grade-separated interchange form that reduces left-turn conflicts on ramps by briefly shifting cross-traffic.",
+      "applicability": {
+        "approaches": [4],
+        "volume_vph_range": [3000, 12000],
+        "footprint": "Requires bridge/interchange geometry",
+        "notes": ["Appropriate where ramp terminal operations dominate delay"]
+      },
+      "references_query": "diverging diamond interchange design"
+    },
+    {
+      "design_family_id": "spui",
+      "display_name": "Single-Point Urban Interchange (SPUI)",
+      "kind": "junction_form",
+      "group": "grade_separated",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "spui",
+      "summary": "Consolidates ramp terminals into a single large signalized intersection to reduce signal phases and improve progression.",
+      "applicability": {
+        "approaches": [4],
+        "volume_vph_range": [3000, 14000],
+        "footprint": "Large intersection footprint under grade separation",
+        "notes": ["Works best when right-of-way allows large central junction area"]
+      },
+      "references_query": "single point urban interchange"
+    },
+    {
+      "design_family_id": "trumpet",
+      "display_name": "Trumpet Interchange",
+      "kind": "junction_form",
+      "group": "grade_separated",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "trumpet",
+      "summary": "Interchange form typically used where a freeway terminates at another freeway or major arterial.",
+      "applicability": {
+        "approaches": [3, 4],
+        "volume_vph_range": [3000, 14000],
+        "footprint": "Large; requires grade separation and loop ramps",
+        "notes": ["Ramp curvature and weaving control dominate performance"]
+      },
+      "references_query": "trumpet interchange design"
+    },
+    {
+      "design_family_id": "cloverleaf",
+      "display_name": "Cloverleaf Interchange",
+      "kind": "junction_form",
+      "group": "grade_separated",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "cloverleaf",
+      "summary": "Full cloverleaf interchange with loop ramps. Reduces signal delay but can introduce weaving issues.",
+      "applicability": {
+        "approaches": [4],
+        "volume_vph_range": [4000, 16000],
+        "footprint": "Very large",
+        "notes": ["Weaving sections require careful design or collector-distributor roads"]
+      },
+      "references_query": "cloverleaf interchange weaving"
+    },
+    {
+      "design_family_id": "grade_separated_generic",
+      "display_name": "Grade-Separated (Generic Flyover/Underpass)",
+      "kind": "junction_form",
+      "group": "grade_separated",
+      "support_level": "SVG_ONLY",
+      "driving_sides": ["left", "right"],
+      "legacy_junction_type": "grade_separated",
+      "summary": "Generic grade separation concept for removing major crossing conflicts; exact form depends on context.",
+      "applicability": {
+        "approaches": [3, 4, 5],
+        "volume_vph_range": [3500, 20000],
+        "footprint": "Large; structure and approaches dominate",
+        "notes": ["Requires detailed geometric design and constructability review"]
+      },
+      "references_query": "grade separation intersection design"
+    }
+  ]
+}

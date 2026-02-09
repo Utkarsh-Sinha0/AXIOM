@@ -1,0 +1,212 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "axiom-urban-backend"
+version = "3.0.0"
+description = "AXIOM Urban V3.0 Backend - Traffic Analysis Platform"
+authors = [
+    {name = "AXIOM Urban Team", email = "team@axiom-urban.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+]
+
+[tool.ruff]
+# Exclude a variety of commonly ignored directories.
+exclude = [
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "venv",
+    "migrations",
+    "alembic/versions",
+]
+
+# Same as Black.
+line-length = 88
+indent-width = 4
+
+# Assume Python 3.12
+target-version = "py312"
+
+[tool.ruff.lint]
+# Start with a narrow, build-stabilizing rule set.
+# We tighten this gradually as we pay down formatting/typing debt.
+select = [
+    "E9",   # syntax errors
+    "F821", # undefined name
+    "F822", # undefined name in __all__
+    "F823", # local variable referenced before assignment
+]
+
+ignore = [
+    # Star-args are allowed
+    "ARG002",
+    # Allow unused arguments in test functions
+    "ARG001",
+    # Allow magic methods
+    "PLW3201",
+    # Allow TODOs without specific format
+    "TD002",
+    "TD003",
+    # Allow print statements for debugging
+    "T201",
+    # Allow f-strings in logging
+    "G004",
+    # Allow long lines for docstrings
+    "E501",
+    # Allow missing type annotations for complex types
+    "ANN001",
+    "ANN002",
+    "ANN003",
+    "ANN401",
+    # Allow self in class methods
+    "SLF001",
+    # Allow datetime import without timezone
+    "DTZ001",
+    "DTZ005",
+    # Allow assert statements
+    "S101",
+    # Allow subprocess calls
+    "S603",
+    "S607",
+    # Allow temp files
+    "S108",
+    # Allow hardcoded tmp
+    "S108",
+]
+
+# Allow fix for all enabled rules (when `--fix`) is provided.
+fixable = ["ALL"]
+unfixable = ["B", "S"]
+
+# Allow unused variables when underscore-prefixed.
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[tool.ruff.format]
+# Like Black, use double quotes for strings.
+quote-style = "double"
+
+# Like Black, indent with spaces, rather than tabs.
+indent-style = "space"
+
+# Like Black, respect magic trailing commas.
+skip-magic-trailing-comma = false
+
+# Like Black, automatically detect the appropriate line ending.
+line-ending = "auto"
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests can have longer lines and unused variables
+"tests/**/*" = ["E501", "ARG001", "ARG002", "S101", "S106"]
+# Migrations can have unused imports
+"alembic/versions/*" = ["F401", "E501"]
+# __init__.py files can have unused imports
+"__init__.py" = ["F401"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = [
+    "uvicorn.*",
+    "fastapi.*",
+    "sqlalchemy.*",
+    "alembic.*",
+    "pytest.*",
+    "redis.*",
+    "geoalchemy2.*",
+    "shapely.*",
+    "osmium.*",
+    "overpy.*",
+    "grpc.*",
+    "protobuf.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q --strict-markers --strict-config"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+    "contract: marks tests as contract tests",
+]
+asyncio_mode = "auto"
+
+[tool.coverage.run]
+source = ["app"]
+omit = [
+    "*/tests/*",
+    "*/test_*.py",
+    "*/migrations/*",
+    "*/alembic/*",
+    "*/__pycache__/*",
+    "*/venv/*",
+    "*/env/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
+precision = 2
+show_missing = true
+skip_covered = false
+
+[tool.coverage.html]
+directory = "htmlcov"

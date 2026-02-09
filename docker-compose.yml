@@ -1,0 +1,276 @@
+services:
+  # PostgreSQL 17 with PostGIS 3.5
+  postgres:
+    image: postgis/postgis:17-3.5-alpine
+    container_name: axiom-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-axiom}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-axiom_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-axiom}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-axiom} -d ${POSTGRES_DB:-axiom}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    networks:
+      - axiom-network
+
+  # Redis 8 for caching and pub/sub
+  redis:
+    image: redis:8-alpine
+    container_name: axiom-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.3"
+          memory: 512M
+    networks:
+      - axiom-network
+
+  # Physics Engine (gRPC)
+  physics:
+    build:
+      context: .
+      dockerfile: physics/Dockerfile
+      target: production
+    container_name: axiom-physics
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-axiom}:${POSTGRES_PASSWORD:-axiom_secret}@postgres:5432/${POSTGRES_DB:-axiom}
+      GRPC_PORT: 50051
+      MAX_WORKERS: 2
+      LOG_LEVEL: INFO
+      PHYSICS_HEALTH_PORT: 8001
+    ports:
+      - "50051:50051"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8001/health" ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+    networks:
+      - axiom-network
+
+  # FastAPI Backend
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: production
+    container_name: axiom-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Override service-to-service URLs for Docker networking
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-axiom}:${POSTGRES_PASSWORD:-axiom_secret}@postgres:5432/${POSTGRES_DB:-axiom}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      # Frontend map rendering (public pk.* token only).
+      MAPBOX_PUBLIC_TOKEN: ${MAPBOX_PUBLIC_TOKEN:-}
+      PHYSICS_GRPC_URL: physics:50051
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      REPORTS_DIR: /var/lib/axiom/reports
+      # Keep dev semantics non-strict by default; prod compose pins this true.
+      ENGINE_STRICT_MODE: ${ENGINE_STRICT_MODE:-false}
+      LOG_FORMAT: ${LOG_FORMAT:-console}
+    volumes:
+      - reports_data:/var/lib/axiom/reports
+      - uploads_data:/var/lib/axiom/uploads
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/api/v1/health/live" ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      physics:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+    networks:
+      - axiom-network
+
+  migrate:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: production
+    container_name: axiom-migrate
+    restart: "no"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-axiom}:${POSTGRES_PASSWORD:-axiom_secret}@postgres:5432/${POSTGRES_DB:-axiom}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      PHYSICS_GRPC_URL: physics:50051
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - axiom-network
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: production
+    container_name: axiom-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-axiom}:${POSTGRES_PASSWORD:-axiom_secret}@postgres:5432/${POSTGRES_DB:-axiom}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      MAPBOX_PUBLIC_TOKEN: ${MAPBOX_PUBLIC_TOKEN:-}
+      PHYSICS_GRPC_URL: physics:50051
+      REPORTS_DIR: /var/lib/axiom/reports
+      # Keep dev semantics non-strict by default; prod compose pins this true.
+      ENGINE_STRICT_MODE: ${ENGINE_STRICT_MODE:-false}
+      LOG_FORMAT: ${LOG_FORMAT:-console}
+    command: ["python", "-m", "app.worker"]
+    healthcheck:
+      disable: true
+    volumes:
+      - reports_data:/var/lib/axiom/reports
+      - uploads_data:/var/lib/axiom/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      physics:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+    networks:
+      - axiom-network
+
+  schema-check:
+    image: postgis/postgis:17-3.5-alpine
+    container_name: axiom-schema-check
+    restart: "no"
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-axiom_secret}
+    command:
+      [
+        "sh",
+        "-c",
+        "psql -h postgres -U ${POSTGRES_USER:-axiom} -d ${POSTGRES_DB:-axiom} -c \"SELECT 1 FROM alembic_version LIMIT 1;\" && psql -h postgres -U ${POSTGRES_USER:-axiom} -d ${POSTGRES_DB:-axiom} -c \"SELECT to_regclass('public.analysis_jobs') AS analysis_jobs_table;\""
+      ]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - axiom-network
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: production
+    container_name: axiom-frontend
+    restart: unless-stopped
+    expose:
+      - "3000"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:3000/" ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    networks:
+      - axiom-network
+
+  # Nginx Reverse Proxy
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: axiom-nginx
+    restart: unless-stopped
+    ports:
+      - "3080:80"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:80/" ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - reports_data:/var/lib/axiom/reports:ro
+    depends_on:
+      - api
+      - frontend
+    deploy:
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: 256M
+    networks:
+      - axiom-network
+
+networks:
+  axiom-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  reports_data:
+  uploads_data:
+    labels:
+      - "axiom.volume=uploads"

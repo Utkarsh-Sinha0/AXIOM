@@ -1,0 +1,56 @@
+# AXIOM Urban V4.0 - Docker Build Context Exclusions
+# Keeps build context small and prevents secret leaks
+
+# Version control
+.git
+.gitignore
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Python artifacts
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.venv
+venv
+.tox
+
+# Node.js artifacts (frontend is built with its own context)
+node_modules
+.next
+dist
+coverage
+
+# IDE and OS
+.vscode
+.cursor
+.idea
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Documentation and non-runtime files
+docs/
+*.md
+!README.md
+LICENSE
+
+# Backups
+backups/
+
+# Test artifacts
+htmlcov/
+.coverage
+coverage.xml
+
+# Plans and transcripts
+*.plan.md
+agent-transcripts/

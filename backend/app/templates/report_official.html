@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Axiom Urban Engineering Report - {{ job_id[:8] }}</title>
+  <style>
+    @page { size: A4; margin: 1.7cm; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #111827;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    h1, h2, h3 { margin: 0 0 8px 0; }
+    h1 { font-size: 22px; letter-spacing: 0.04em; }
+    h2 {
+      font-size: 15px;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 5px;
+      margin-top: 20px;
+      break-after: avoid;
+    }
+    h3 { font-size: 12px; margin-top: 12px; break-after: avoid; }
+    .muted { color: #6b7280; }
+    .small { font-size: 10px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+    }
+    .ok { background: #dcfce7; border-color: #86efac; }
+    .warn { background: #fef9c3; border-color: #fde047; }
+    .bad { background: #fee2e2; border-color: #fca5a5; }
+
+    .cover {
+      padding: 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: linear-gradient(160deg, #e2e8f0 0%, #f8fafc 100%);
+      margin-bottom: 14px;
+    }
+    .cover-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .axiom-icon { width: 34px; height: 34px; }
+    .page-brand-mark {
+      position: fixed;
+      top: 0.2cm;
+      left: 0.3cm;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.28;
+      z-index: 0;
+    }
+    .page-brand-mark .wordmark {
+      font-size: 8px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .summary-box {
+      border-left: 4px solid #2563eb;
+      background: #eff6ff;
+      padding: 10px 12px;
+      margin: 10px 0;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; background: #ffffff; }
+
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; table-layout: fixed; }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 6px 8px;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+    th {
+      background: #f3f4f6;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+    .annex { page-break-before: always; }
+    .svg-box { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px; margin: 10px 0; }
+    .svg-box svg { max-width: 100%; height: auto; }
+    .callout { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    /* Provenance badges */
+    .prov-user { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+    .prov-sumo { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .prov-osm { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+    .prov-mapbox { background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
+    .prov-irc { background: #fce7f3; border-color: #f9a8d4; color: #9d174d; }
+    .prov-computed { background: #f3f4f6; border-color: #d1d5db; color: #374151; }
+    .prov-ai { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+  </style>
+</head>
+<body>
+  <div class="page-brand-mark">
+    <svg class="axiom-icon" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="axiom-gradient-official" x1="100" y1="0" x2="100" y2="200" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#A5F3FC" />
+          <stop offset="100%" stop-color="#0891B2" />
+        </linearGradient>
+        <filter id="glow-official" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2" result="blur" />
+          <feComposite in="SourceGraphic" in2="blur" operator="over" />
+        </filter>
+      </defs>
+      <g filter="url(#glow-official)">
+        <g>
+          <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+        </g>
+        <g transform="rotate(120 100 100)">
+          <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+        </g>
+        <g transform="rotate(240 100 100)">
+          <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-official)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+        </g>
+      </g>
+    </svg>
+    <span class="wordmark">Axiom Urban</span>
+  </div>
+
+  <div class="cover">
+    <div class="cover-brand">
+      <svg class="axiom-icon" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="axiom-gradient-official-cover" x1="100" y1="0" x2="100" y2="200" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#A5F3FC" />
+            <stop offset="100%" stop-color="#0891B2" />
+          </linearGradient>
+          <filter id="glow-official-cover" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          </filter>
+        </defs>
+        <g filter="url(#glow-official-cover)">
+          <g>
+            <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          </g>
+          <g transform="rotate(120 100 100)">
+            <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          </g>
+          <g transform="rotate(240 100 100)">
+            <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-official-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          </g>
+        </g>
+      </svg>
+      <div>
+        <div class="muted small">AXIOM Urban</div>
+        <h1>Engineering Analysis Report</h1>
+      </div>
+    </div>
+    <div class="muted">
+      Job: <span class="mono">{{ job_id }}</span><br/>
+      Generated: {{ generated_at }}<br/>
+      Location: {{ location_name or "Unknown" }} ({{ center_lat }}, {{ center_lon }})<br/>
+      Radius: {{ radius_m }} m
+      {% if jurisdiction_label %}<br/>Jurisdiction: {{ jurisdiction_label }}{% endif %}
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <strong>How to use this report</strong>
+    <div class="small muted">
+      Use Executive Summary for decisions, Drawings for layout feasibility, Simulation for performance deltas,
+      Cost for budgetary feasibility, and Implementation Plan for field execution. Missing inputs are listed below.
+    </div>
+  </div>
+
+  <h2>Inputs & Data Completeness</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Provided Inputs</h3>
+      {% if data_completeness and data_completeness.provided %}
+        <table>
+          <thead><tr><th>Input</th><th>Value</th></tr></thead>
+          <tbody>
+          {% for row in data_completeness.provided %}
+            <tr><td>{{ row.label }}</td><td>{{ row.value }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="muted">No user inputs were recorded for this job.</div>
+      {% endif %}
+    </div>
+    <div class="card">
+      <h3>Missing Inputs (High Impact)</h3>
+      {% if data_completeness and data_completeness.missing %}
+        <table>
+          <thead><tr><th>Missing</th><th>Why it matters</th></tr></thead>
+          <tbody>
+          {% for row in data_completeness.missing %}
+            <tr><td>{{ row.label }}</td><td>{{ row.why }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="muted">No high-impact missing inputs detected.</div>
+      {% endif %}
+    </div>
+  </div>
+  {% if data_completeness and data_completeness.used_by %}
+    <div class="callout">
+      <strong>Data usage map</strong>
+      <table>
+        <thead><tr><th>Input</th><th>Used by</th></tr></thead>
+        <tbody>
+        {% for row in data_completeness.used_by %}
+          <tr><td>{{ row.input }}</td><td>{{ row.used_by | join(", ") }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if data_completeness.trust_scores %}
+        <div class="small muted">
+          Trust scores: OSM={{ data_completeness.trust_scores.osm_network }},
+          uploads={{ data_completeness.trust_scores.user_uploads }},
+          inferred={{ data_completeness.trust_scores.inferred_defaults }}.
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <h2>Executive Summary</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Before (Baseline)</h3>
+      <table>
+        <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>LOS</td><td>{{ before_metrics.los or before_metrics.baseline_los or "--" }}</td></tr>
+          <tr><td>Avg delay (s/veh)</td><td>{{ before_metrics.delay_sec or "--" }}</td></tr>
+          <tr><td>Avg queue (m)</td><td>{{ before_metrics.queue_m or before_metrics.queue_length_m or "--" }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>After (Selected Design)</h3>
+      <table>
+        <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>LOS</td><td>{{ after_metrics.los or "--" }}</td></tr>
+          <tr><td>Avg delay (s/veh)</td><td>{{ after_metrics.delay_sec or "--" }}</td></tr>
+          <tr><td>Avg queue (m)</td><td>{{ after_metrics.queue_m or after_metrics.queue_length_m or "--" }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Data Sources & Provenance -->
+  <h2>Data Sources & Provenance</h2>
+  <div class="card">
+    <div class="small">
+      <span class="badge prov-user">User Provided</span>
+      <span class="badge prov-osm">OSM Data</span>
+      <span class="badge prov-mapbox">Mapbox API</span>
+      <span class="badge prov-sumo">SUMO Simulation</span>
+      <span class="badge prov-irc">IRC Standard</span>
+      <span class="badge prov-computed">Computed</span>
+      <span class="badge prov-ai">AI-Assisted</span>
+    </div>
+    <div class="small muted" style="margin-top:6px;">
+      Every metric in this report is tagged with its provenance.
+      User-entered data is the primary source and is never overridden by auto-detected values.
+    </div>
+  </div>
+
+  <!-- Road Dimensions (auto-filled from Mapbox + OSM) -->
+  {% if road_attributes and road_attributes|length > 0 %}
+  <h2>Road Dimensions <span class="badge prov-mapbox">Mapbox</span> <span class="badge prov-osm">OSM</span></h2>
+  <table>
+    <thead><tr><th>Road</th><th>Class</th><th>Lanes</th><th>Speed Limit (kph)</th><th>Surface</th><th>One-Way</th></tr></thead>
+    <tbody>
+    {% for ra in road_attributes[:10] %}
+      <tr>
+        <td>{{ ra.name or "--" }}</td>
+        <td>{{ ra.road_class or "--" }}</td>
+        <td>{{ ra.lane_count or "--" }}</td>
+        <td>{{ ra.speed_limit_kph or "--" }}</td>
+        <td>{{ ra.surface or "--" }}</td>
+        <td>{{ "Yes" if ra.one_way else "No" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <!-- Traffic Speed Profile (from Mapbox Directions) -->
+  {% if congestion_profile and congestion_profile.congestion_index is not none %}
+  <h2>Traffic Speed Profile <span class="badge prov-mapbox">Mapbox</span></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Congestion Summary</h3>
+      <table>
+        <tbody>
+          <tr><td>Congestion Index</td><td><strong>{{ "%.2f"|format(congestion_profile.congestion_index) }}</strong> (0=free, 1=gridlock)</td></tr>
+          <tr><td>AM Peak Speed</td><td>{{ congestion_profile.am_peak_speed_kph or "--" }} kph</td></tr>
+          <tr><td>PM Peak Speed</td><td>{{ congestion_profile.pm_peak_speed_kph or "--" }} kph</td></tr>
+          <tr><td>Off-Peak Speed</td><td>{{ congestion_profile.off_peak_speed_kph or "--" }} kph</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Directional Speed Samples</h3>
+      {% if congestion_profile.samples %}
+      <table>
+        <thead><tr><th>Direction</th><th>Speed (kph)</th><th>Distance (m)</th></tr></thead>
+        <tbody>
+        {% for s in congestion_profile.samples %}
+          <tr><td>{{ s.direction }}</td><td>{{ s.speed_kph or "--" }}</td><td>{{ s.distance_m or "--" }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Vehicle Distribution (from MoRTH data) -->
+  {% if vehicle_stats %}
+  <h2>Vehicle Distribution <span class="badge prov-computed">MoRTH</span></h2>
+  <div class="card">
+    <div class="small muted">State: {{ vehicle_stats.state_code }} | Year: {{ vehicle_stats.year }} | Source: {{ vehicle_stats.source }}</div>
+    <table>
+      <thead><tr><th>Category</th><th>Registrations</th><th>PCU %</th></tr></thead>
+      <tbody>
+        {% for cat, count in vehicle_stats.category_breakdown.items() %}
+          <tr>
+            <td>{{ cat.replace("_", " ").title() }}</td>
+            <td>{{ "{:,}".format(count) }}</td>
+            <td>{{ vehicle_stats.pcu_pct.get(cat, "--") if vehicle_stats.pcu_pct else "--" }}%</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if vehicle_stats.yoy_growth_pct is not none %}
+      <div class="small muted">Year-over-year growth: {{ "%.1f"|format(vehicle_stats.yoy_growth_pct) }}%</div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <h2>Site Characteristics & Existing Conditions</h2>
+  {% if corridor_svg and corridor_svg.svg %}
+    <div class="svg-box">
+      <h3>Corridor overview (OSM-aligned)</h3>
+      {{ corridor_svg.svg | safe }}
+      <div class="small muted">Scaled plan view from extracted corridor links. Verify with survey for IFC drawings.</div>
+    </div>
+  {% endif %}
+
+  <h2>Drawings (Plan Views)</h2>
+  {% if geometry_svgs %}
+    <h3>Existing plan views (OSM)</h3>
+    {% for junction_id, svg in geometry_svgs.items() if junction_id.endswith('_existing_osm') %}
+      <div class="svg-box">
+        <div class="muted small">{{ junction_id }}</div>
+        {{ svg | safe }}
+      </div>
+    {% endfor %}
+
+    <h3>Proposed plan views (dimensioned concepts)</h3>
+    {% for junction_id, svg in geometry_svgs.items() if not junction_id.endswith('_existing_osm') %}
+      <div class="svg-box">
+        <div class="muted small">{{ junction_id }}</div>
+        {{ svg | safe }}
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="muted">No drawings are available for this job.</div>
+  {% endif %}
+
+  <h2>Simulation Results (Before vs After)</h2>
+  <div class="card">
+    <h3>Engine status</h3>
+    <div class="small">
+      Physics: <span class="badge {{ 'ok' if engine_status.physics == 'computed' else 'warn' }}">{{ engine_status.physics }}</span>
+      SUMO: <span class="badge {{ 'ok' if engine_status.sumo == 'computed' else ('warn' if engine_status.sumo == 'skipped' else 'bad') }}">{{ engine_status.sumo }}</span>
+      {% if engine_status.notes %}<div class="muted">{{ engine_status.notes }}</div>{% endif %}
+    </div>
+  </div>
+
+  {% if sumo_scenarios and sumo_scenarios.runs %}
+    <h3>SUMO scenario table (baseline + 3 conditions)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Scenario</th>
+          <th>Status</th>
+          <th>Avg speed (kph)</th>
+          <th>Avg delay (s)</th>
+          <th>Trips</th>
+          <th>Throughput (vph)</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in sumo_scenarios.runs %}
+          <tr>
+            <td>{{ row.label or row.scenario }}</td>
+            <td>
+              {% if row.success %}<span class="badge ok">computed</span>{% else %}<span class="badge bad">failed</span>{% endif %}
+            </td>
+            <td>{{ row.avg_speed_kph }}</td>
+            <td>{{ row.avg_delay_sec }}</td>
+            <td>{{ row.completed_trips }} / {{ row.total_trips }}</td>
+            <td>{{ row.throughput_vph or "--" }}</td>
+            <td class="small">{{ row.error_message or "" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  <h2>Cost (Construction Estimate)</h2>
+  {% if cost_breakdown and cost_breakdown.grand_total %}
+    <div class="card">
+      <div class="small muted">DSR source: {{ cost_breakdown.dsr_source }} ({{ cost_breakdown.dsr_year }})</div>
+      <table>
+        <thead><tr><th>Category</th><th>Material (INR)</th><th>Labor (INR)</th><th>Subtotal (INR)</th><th>%</th></tr></thead>
+        <tbody>
+          {% for row in cost_breakdown.categories %}
+            <tr>
+              <td>{{ row.category }}<div class="muted small">{{ row.description }}</div></td>
+              <td>{{ row.material_cost }}</td>
+              <td>{{ row.labor_cost }}</td>
+              <td><strong>{{ row.subtotal }}</strong></td>
+              <td>{{ row.percentage }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="callout">
+        <div><strong>Grand total (INR):</strong> {{ cost_breakdown.grand_total }}</div>
+        <div class="small muted">Overhead={{ cost_breakdown.overhead_pct }}%, contingency={{ cost_breakdown.contingency_pct }}%.</div>
+        <div class="small muted">{{ cost_breakdown.confidence_note }}</div>
+      </div>
+    </div>
+  {% else %}
+    <div class="muted">Cost estimate not available for this job/jurisdiction.</div>
+  {% endif %}
+
+  <h2>Construction Intent (Concept)</h2>
+  {% if construction_intent %}
+    <div class="card">
+      <div class="small muted">
+        Design speed: {{ construction_intent.design_speed_kph }} kph (source={{ construction_intent.speed_source }}).
+      </div>
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Inputs</th><th>Output</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Taper length</strong></td>
+            <td class="small mono">width={{ construction_intent.taper.width_m }}m, speed={{ construction_intent.taper.speed_kph }}kph</td>
+            <td><strong>{{ construction_intent.taper.taper_length_m }} m</strong></td>
+            <td class="small">{{ construction_intent.taper.note }}</td>
+          </tr>
+          <tr>
+            <td><strong>Swept path</strong></td>
+            <td class="small mono">vehicle={{ construction_intent.swept_path.design_vehicle }}, minR={{ construction_intent.swept_path.assumed_min_turn_radius_m }}m</td>
+            <td>
+              {% if construction_intent.swept_path.status == 'pass' %}
+                <span class="badge ok">PASS</span>
+              {% elif construction_intent.swept_path.status == 'fail' %}
+                <span class="badge bad">FAIL</span>
+              {% else %}
+                <span class="badge warn">ASSUMED</span>
+              {% endif %}
+            </td>
+            <td class="small">{{ construction_intent.swept_path.note }}</td>
+          </tr>
+          <tr>
+            <td><strong>Thermoplastic marking takeoff</strong></td>
+            <td class="small mono">L={{ construction_intent.striping.marking_length_m }}m, w={{ construction_intent.striping.stripe_width_m }}m</td>
+            <td><strong>{{ construction_intent.striping.thermoplastic_area_m2 }} m²</strong></td>
+            <td class="small">{{ construction_intent.striping.note }}</td>
+          </tr>
+        </tbody>
+      </table>
+      {% if construction_intent.assumptions %}
+        <div class="callout">
+          <strong>Assumptions</strong>
+          <ul>
+            {% for a in construction_intent.assumptions %}
+              <li class="small">{{ a }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="muted">Construction intent not available.</div>
+  {% endif %}
+
+  <h2>Implementation Plan</h2>
+  <div class="callout">
+    <strong>30-day field trial (recommended)</strong>
+    <ul>
+      <li>Deploy temporary markings and channelization (cones/thermoplastic) to validate flows.</li>
+      <li>Measure queues, delay, and near-miss events weekly; re-tune timings if needed.</li>
+      <li>Decision gates: Day 14 interim review, Day 30 final decision.</li>
+    </ul>
+    <div class="muted small">
+      This is a concept execution plan. IFC construction phasing requires utility and ROW inputs.
+    </div>
+  </div>
+
+  <div class="annex">
+    <h2>Appendix: Evidence & Reasoning Trace</h2>
+    {% if reasoning_trace %}
+      <table>
+        <thead><tr><th>Stage</th><th>Message</th><th>Timestamp</th></tr></thead>
+        <tbody>
+          {% for step in reasoning_trace %}
+            <tr>
+              <td>{{ step.stage or step.get('stage') }}</td>
+              <td class="small">{{ step.message or step.get('message') or step.text or step.get('text') }}</td>
+              <td class="small">{{ step.timestamp or step.get('timestamp') }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="muted">No trace available.</div>
+    {% endif %}
+  </div>
+</body>
+</html>

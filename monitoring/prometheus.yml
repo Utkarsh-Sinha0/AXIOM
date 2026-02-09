@@ -1,0 +1,50 @@
+# AXIOM Urban V4.0 - Prometheus Configuration
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Backend API exposes Prometheus metrics at /api/v1/health/metrics
+  - job_name: 'axiom-api'
+    metrics_path: '/api/v1/health/metrics'
+    static_configs:
+      - targets: ['api:8000']
+        labels:
+          service: 'api'
+          environment: 'production'
+
+  # Physics engine currently exposes health on HTTP :8001 but does not expose Prometheus metrics.
+  # Do not scrape /health as metrics (Prometheus expects text exposition format).
+  #
+  # Recommended options:
+  # - Add a Prometheus blackbox exporter and probe http://physics:8001/health
+  # - Or add a /metrics endpoint to the physics service
+  #
+  # - job_name: 'axiom-physics-health'
+  #   metrics_path: /probe
+  #   params:
+  #     module: [http_2xx]
+  #   static_configs:
+  #     - targets: [http://physics:8001/health]
+  #   relabel_configs:
+  #     - source_labels: [__address__]
+  #       target_label: __param_target
+  #     - source_labels: [__param_target]
+  #       target_label: instance
+  #     - target_label: __address__
+  #       replacement: blackbox-exporter:9115
+
+  # Note: postgres and redis do not natively expose Prometheus metrics.
+  # To scrape them, deploy postgres_exporter / redis_exporter sidecars.
+  # The targets below are placeholders for when exporters are added.
+  # - job_name: 'postgres'
+  #   static_configs:
+  #     - targets: ['postgres-exporter:9187']
+  #       labels:
+  #         service: 'postgres'
+  #
+  # - job_name: 'redis'
+  #   static_configs:
+  #     - targets: ['redis-exporter:9121']
+  #       labels:
+  #         service: 'redis'

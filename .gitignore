@@ -1,0 +1,100 @@
+# AXIOM Urban V2.0 - Git Ignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.venv/
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.override.yml
+
+# Database
+*.db
+*.sqlite3
+
+# Reports (generated)
+reports/
+*.pdf
+
+# Logs
+logs/
+*.log
+
+# Coverage
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# gRPC Generated
+*_pb2.py
+*_pb2_grpc.py
+*_pb2.pyi
+
+# Alembic
+alembic/versions/*.pyc
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Node
+node_modules/
+
+# Large local artifacts (keep out of git; fetch via scripts instead)
+knowledge_base/
+backend/app/rag/index/
+backend/app/rag/chunks.jsonl
+backup*.sql
+*.npy
+*.pkl
+
+# Generated images
+Gemini_Generated_Image_j6d6m3j6d6m3j6d6.png
+frontend/public/landing-background.jpg
+
+# Keep frontend source lib directory
+!frontend/src/lib/

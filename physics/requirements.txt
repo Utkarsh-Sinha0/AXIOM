@@ -1,0 +1,25 @@
+# AXIOM Urban V2.0 - Physics Engine Dependencies
+# Python 3.12+ required
+
+# Scientific Computing
+numpy==2.4.1
+networkx==3.6.1
+scipy>=1.14.0
+
+# gRPC Server
+grpcio==1.76.0
+grpcio-tools==1.76.0
+
+# Database (for reading corridor data)
+sqlalchemy==2.0.46
+psycopg2-binary>=2.9.10
+
+# SUMO Python bindings (TraCI API for programmatic simulation control)
+sumolib>=1.20.0
+traci>=1.20.0
+
+# Utilities
+python-dotenv>=1.0.0
+
+# Development
+pytest>=8.0.0

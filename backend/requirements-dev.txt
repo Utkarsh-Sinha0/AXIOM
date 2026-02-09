@@ -1,0 +1,41 @@
+# AXIOM Urban - Development Dependencies
+# Added for Sprint 6: Testing & Quality Assurance
+
+# Testing Framework
+pytest>=8.0.0
+pytest-asyncio>=0.24.0
+pytest-cov>=4.0.0
+pytest-mock>=3.12.0
+pytest-xdist>=3.5.0
+
+# Coverage Reporting
+coverage>=7.4.0
+codecov>=2.1.13
+
+# Code Quality
+ruff>=0.1.8
+mypy>=1.8.0
+black>=23.11.0
+isort>=5.12.0
+
+# Security
+bandit>=1.7.5
+safety>=2.3.5
+
+# Performance Profiling
+pytest-benchmark>=4.0.0
+py-spy>=0.3.14
+
+# HTTP Testing
+httpx>=0.28.0
+respx>=0.20.2
+
+# Database Testing
+factory-boy>=3.3.0
+faker>=20.1.0
+
+# Async Testing
+anyio>=4.0.0
+
+# Documentation
+pytest-docs>=0.0.1

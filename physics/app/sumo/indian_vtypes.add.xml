@@ -1,0 +1,60 @@
+<additional>
+  <vType id="moto" vClass="motorcycle"
+         length="1.80" width="0.70" height="1.50"
+         minGap="0.20"
+         maxSpeed="60.0"
+         accel="3.5" decel="4.5"
+         sigma="0.8" tau="0.8"
+         latAlignment="arbitrary" minGapLat="0.10"
+         lcStrategic="5.0" lcCooperative="0.0" lcSpeedGain="10.0" lcPushy="1.0"
+  />
+
+  <vType id="auto" vClass="custom1" guiShape="delivery"
+         length="2.60" width="1.30" height="1.70"
+         minGap="0.50"
+         maxSpeed="45.0"
+         accel="2.0" decel="3.5"
+         sigma="0.7"
+         latAlignment="arbitrary" minGapLat="0.15"
+         lcAssertive="2.5" lcImpatience="0.8"
+  />
+
+  <vType id="bus" vClass="bus"
+         length="10.5" width="2.50" height="3.20"
+         minGap="1.50"
+         maxSpeed="55.0"
+         accel="1.2" decel="3.0"
+         sigma="0.5"
+         latAlignment="center" minGapLat="0.5"
+         lcPushy="0.8"
+  />
+
+  <vType id="truck" vClass="truck"
+         length="12.0" width="2.50" height="3.40"
+         minGap="1.60"
+         maxSpeed="45.0"
+         accel="1.1" decel="3.0"
+         sigma="0.5" tau="1.2"
+         latAlignment="center" minGapLat="0.5"
+         lcPushy="0.6" lcSpeedGain="3.0"
+  />
+
+  <vType id="erick" vClass="custom2" guiShape="delivery"
+         length="2.80" width="1.00" height="1.80"
+         minGap="0.50"
+         maxSpeed="25.0"
+         accel="1.5" decel="3.0"
+         sigma="0.6"
+         latAlignment="right"
+  />
+
+  <vType id="car" vClass="passenger"
+         length="4.00" width="1.60" height="1.50"
+         minGap="0.80"
+         maxSpeed="60.0"
+         accel="2.6" decel="4.5"
+         sigma="0.6" tau="0.8"
+         latAlignment="arbitrary" minGapLat="0.20"
+         lcAssertive="2.5" lcSpeedGain="10.0" lcPushy="0.8"
+  />
+</additional>

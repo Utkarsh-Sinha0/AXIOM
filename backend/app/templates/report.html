@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXIOM Urban Analysis Report - {{ job_id[:8] }}</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #333;
+            background: #fff;
+        }
+
+        /* Page settings for PDF */
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+
+        @page :first {
+            margin-top: 1.5cm;
+        }
+
+        .page-brand-mark {
+            position: fixed;
+            top: 0.25cm;
+            left: 0.3cm;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .page-brand-mark .wordmark {
+            font-size: 8pt;
+            letter-spacing: 0.12em;
+            color: #0f172a;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 30px;
+            margin: -2cm -2cm 30px -2cm;
+            text-align: center;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            font-size: 28pt;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-bottom: 0;
+        }
+
+        .axiom-icon {
+            width: 38px;
+            height: 38px;
+        }
+
+        .header .subtitle {
+            font-size: 12pt;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .header .meta {
+            font-size: 10pt;
+            opacity: 0.7;
+        }
+
+        .header .summary {
+            font-size: 10.5pt;
+            opacity: 0.85;
+            margin-top: 12px;
+            line-height: 1.4;
+        }
+        .data-origin {
+            background: #eef5ff;
+            border-left: 4px solid #4285f4;
+            padding: 18px;
+            margin: 20px 0 30px 0;
+        }
+
+        .data-origin h3 {
+            margin-top: 0;
+            color: #1a1a2e;
+        }
+
+        .risk-table .severity-high {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .risk-table .severity-medium {
+            color: #fd7e14;
+            font-weight: bold;
+        }
+
+        .risk-table .severity-low {
+            color: #28a745;
+        }
+
+        .engine-status {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .calculations-table td {
+            font-size: 10pt;
+        }
+
+        /* Score Card */
+        .score-card {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .score-item {
+            flex: 1;
+            min-width: 150px;
+            max-width: 200px;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-item.compliance {
+            border-top: 4px solid #28a745;
+        }
+
+        .score-item.compliance.warning {
+            border-top-color: #ffc107;
+        }
+
+        .score-item.compliance.critical {
+            border-top-color: #dc3545;
+        }
+
+        .score-item .value {
+            font-size: 36pt;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .score-item.compliance.critical .value {
+            color: #dc3545;
+        }
+
+        .score-item.compliance.warning .value {
+            color: #ffc107;
+        }
+
+        .score-item.compliance .value {
+            color: #28a745;
+        }
+
+        .score-item .label {
+            font-size: 10pt;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Section headers */
+        h2 {
+            color: #1a1a2e;
+            font-size: 16pt;
+            border-bottom: 2px solid #0066cc;
+            padding-bottom: 10px;
+            margin: 30px 0 20px 0;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            color: #333;
+            font-size: 13pt;
+            margin: 20px 0 15px 0;
+            page-break-after: avoid;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            page-break-inside: avoid;
+        }
+
+        th,
+        td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f0f0f0;
+            font-weight: 600;
+            font-size: 10pt;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        /* Critical Links Table */
+        .critical-links-table .severity-high {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .critical-links-table .severity-medium {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .critical-links-table .severity-low {
+            color: #28a745;
+        }
+
+        /* Braess Analysis Section */
+        .braess-analysis {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .braess-analysis.high-risk {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .braess-analysis.low-risk {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .braess-analysis h3 {
+            margin-top: 0;
+        }
+
+        .braess-analysis .risk-value {
+            font-size: 24pt;
+            font-weight: bold;
+        }
+
+        .braess-analysis.high-risk .risk-value {
+            color: #dc3545;
+        }
+
+        .braess-analysis.low-risk .risk-value {
+            color: #28a745;
+        }
+
+        /* Recommendations */
+        .recommendations {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendation-item {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            page-break-inside: avoid;
+        }
+
+        .recommendation-item.critical {
+            border-left: 4px solid #dc3545;
+        }
+
+        .recommendation-item.high {
+            border-left: 4px solid #fd7e14;
+        }
+
+        .recommendation-item.medium {
+            border-left: 4px solid #ffc107;
+        }
+
+        .recommendation-item .priority-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 9pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .recommendation-item.critical .priority-badge {
+            background: #dc3545;
+            color: white;
+        }
+
+        .recommendation-item.high .priority-badge {
+            background: #fd7e14;
+            color: white;
+        }
+
+        .recommendation-item.medium .priority-badge {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .recommendation-item .issue {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .recommendation-item .action {
+            color: #555;
+            font-style: italic;
+        }
+
+        .recommendation-item .rule-ref {
+            font-size: 9pt;
+            color: #888;
+            margin-top: 8px;
+        }
+
+        /* SVG Geometry Section */
+        .geometry-section {
+            page-break-before: always;
+        }
+
+        .geometry-item {
+            margin-bottom: 30px;
+            page-break-inside: avoid;
+        }
+
+        .geometry-item h4 {
+            background: #f0f0f0;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+
+        .geometry-item .svg-container {
+            text-align: center;
+            background: #fafafa;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .geometry-item svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        /* Compliance Matrix */
+        .compliance-matrix td.pass {
+            color: #28a745;
+        }
+
+        .compliance-matrix td.fail {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            font-size: 9pt;
+            color: #888;
+            text-align: center;
+        }
+
+        .footer p {
+            margin: 5px 0;
+        }
+
+        /* Print optimizations */
+        @media print {
+            .header {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .score-item {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        /* Sprint 8: Location Name in Header */
+        .header .location-name {
+            font-size: 14pt;
+            font-weight: 500;
+            margin: 10px 0;
+            opacity: 0.95;
+        }
+
+        /* Sprint 8: Methodology Section */
+        .methodology-section {
+            background: #e8f4f8;
+            border-left: 4px solid #17a2b8;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .methodology-section h2 {
+            color: #17a2b8;
+            border-bottom: none;
+        }
+
+        /* Sprint 8: Metrics Comparison Table */
+        .metrics-comparison {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .metrics-comparison th {
+            background: #343a40;
+            color: white;
+        }
+
+        .metrics-comparison .improvement {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .metrics-comparison .degradation {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        /* Sprint 8: Enhanced Recommendations */
+        .enhanced-recommendations {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .recommendation-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            page-break-inside: avoid;
+        }
+
+        .recommendation-card.critical {
+            border-left: 5px solid #dc3545;
+        }
+
+        .recommendation-card.high {
+            border-left: 5px solid #fd7e14;
+        }
+
+        .recommendation-card.medium {
+            border-left: 5px solid #ffc107;
+        }
+
+        .recommendation-card.low {
+            border-left: 5px solid #28a745;
+        }
+
+        .rec-header {
+            background: #f8f9fa;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .rec-header h3 {
+            margin: 0;
+            font-size: 12pt;
+        }
+
+        .rec-body {
+            padding: 15px;
+        }
+
+        .rec-body .description {
+            margin-bottom: 10px;
+        }
+
+        .rec-body .reasoning,
+        .rec-body .methodology,
+        .rec-body .cost-estimate,
+        .rec-body .references {
+            font-size: 10pt;
+            color: #555;
+            margin: 8px 0;
+            padding-left: 10px;
+            border-left: 2px solid #e0e0e0;
+        }
+
+        /* Sprint 8: Validation Timeline */
+        .validation-section {
+            page-break-before: always;
+            margin-top: 30px;
+        }
+
+        .timeline {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .phase-card {
+            flex: 1;
+            min-width: 200px;
+            max-width: 300px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            position: relative;
+        }
+
+        .phase-card::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: -15px;
+            width: 30px;
+            height: 2px;
+            background: #0066cc;
+        }
+
+        .phase-card.last::before {
+            display: none;
+        }
+
+        .phase-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .phase-number {
+            background: #0066cc;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 9pt;
+            font-weight: bold;
+        }
+
+        .phase-duration {
+            font-size: 9pt;
+            color: #666;
+        }
+
+        .phase-card h4 {
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .phase-card .activities {
+            font-size: 9pt;
+            margin: 10px 0;
+            padding-left: 15px;
+        }
+
+        .phase-cost {
+            font-weight: bold;
+            color: #28a745;
+            margin-top: 10px;
+        }
+
+        .success-metrics {
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .criteria-list {
+            margin: 15px 0;
+            padding-left: 25px;
+        }
+
+        .criteria-list li {
+            margin: 8px 0;
+        }
+
+        /* Sprint 8: Cost-Benefit Grid */
+        .cost-benefit-section {
+            margin: 30px 0;
+        }
+
+        .cost-benefit-grid {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .cb-item {
+            flex: 1;
+            min-width: 150px;
+            max-width: 200px;
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .cb-item.highlight {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+
+        .cb-value {
+            font-size: 24pt;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .cb-item.highlight .cb-value {
+            color: #28a745;
+        }
+
+        .cb-label {
+            font-size: 10pt;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-brand-mark">
+        <svg class="axiom-icon" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <linearGradient id="axiom-gradient-page-mark" x1="100" y1="0" x2="100" y2="200" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#A5F3FC" />
+                    <stop offset="100%" stop-color="#0891B2" />
+                </linearGradient>
+                <filter id="glow-page-mark" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="2" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+            </defs>
+            <g filter="url(#glow-page-mark)">
+                <g>
+                    <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                </g>
+                <g transform="rotate(120 100 100)">
+                    <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                </g>
+                <g transform="rotate(240 100 100)">
+                    <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-page-mark)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                </g>
+            </g>
+        </svg>
+        <span class="wordmark">Axiom Urban</span>
+    </div>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-brand">
+            <svg class="axiom-icon" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="axiom-gradient-header" x1="100" y1="0" x2="100" y2="200" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#A5F3FC" />
+                        <stop offset="100%" stop-color="#0891B2" />
+                    </linearGradient>
+                    <filter id="glow-header" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur stdDeviation="2" result="blur" />
+                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                    </filter>
+                </defs>
+                <g filter="url(#glow-header)">
+                    <g>
+                        <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    </g>
+                    <g transform="rotate(120 100 100)">
+                        <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    </g>
+                    <g transform="rotate(240 100 100)">
+                        <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-header)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+                    </g>
+                </g>
+            </svg>
+            <h1>AXIOM URBAN</h1>
+        </div>
+        <div class="subtitle">Traffic Corridor Analysis Report</div>
+        {% if location_name %}
+        <div class="location-name">{{ location_name }}</div>
+        {% endif %}
+        <div class="meta">
+            Job ID: {{ job_id }} | Generated: {{ generated_at }} | AXIOM Urban V4.3
+        </div>
+        {% if jurisdiction_label %}
+        <div class="meta">
+            Jurisdiction: {{ jurisdiction_label }}
+        </div>
+        {% endif %}
+        <div class="summary">{{ summary }}</div>
+    </div>    <!-- Score Card -->
+    <div class="score-card">
+        <div
+            class="score-item compliance {% if compliance_score >= 75 %}{% elif compliance_score >= 50 %}warning{% else %}critical{% endif %}">
+            <div class="value">{{ compliance_score }}</div>
+            <div class="label">Compliance Score</div>
+        </div>
+        <div class="score-item">
+            <div class="value">{{ critical_link_count }}</div>
+            <div class="label">Critical Links</div>
+        </div>
+        <div class="score-item">
+            <div class="value">{{ total_links }}</div>
+            <div class="label">Total Links</div>
+        </div>
+        <div class="score-item">
+            <div class="value">{{ junction_count }}</div>
+            <div class="label">Junctions</div>
+        </div>
+    </div>
+
+    <h2 id="executive-summary">Executive Summary</h2>
+    <div class="engine-status">
+        <p>{{ summary }}</p>
+        <p><strong>Evidence Basis:</strong> {{ simulation_wording.evidence_type if simulation_wording else "ESTIMATED" }}</p>
+    </div>
+
+    <!-- Study Context -->
+    <h2>Study Context</h2>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>Location</td>
+            <td>{% if location_name %}{{ location_name }}{% else %}{{ center_lat }}, {{ center_lon }}{% endif %}</td>
+        </tr>
+        <tr>
+            <td>Center Coordinates</td>
+            <td>{{ center_lat }}, {{ center_lon }}</td>
+        </tr>
+        <tr>
+            <td>Analysis Radius</td>
+            <td>{{ radius_m }} meters</td>
+        </tr>
+        <tr>
+            <td>Analysis Duration</td>
+            <td>{{ duration_sec }} seconds</td>
+        </tr>
+    </table>
+
+    {% if data_origin %}
+    <div class="data-origin">
+        <h3>Data Origin & Assumptions</h3>
+        <p><strong>Mode:</strong> {{ data_origin.mode | upper }}</p>
+        <p><strong>Sources:</strong> {{ data_origin.sources | join(", ") }}</p>
+        {% if data_origin.assumptions %}
+        <p><strong>Assumptions:</strong></p>
+        <ul>
+            {% for assumption in data_origin.assumptions %}
+            <li>{{ assumption }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if study_objectives %}
+    <h3>Study Objectives</h3>
+    <ul>
+        {% for objective in study_objectives %}
+        <li>{{ objective }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if scope_limitations %}
+    <h3>Scope Limitations</h3>
+    <ul>
+        {% for limitation in scope_limitations %}
+        <li>{{ limitation }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <!-- Existing Conditions -->
+    <h2>Existing Conditions Assessment</h2>
+    <div class="engine-status">
+        <p><strong>Network Links:</strong> {{ total_links }}</p>
+        <p><strong>Junctions:</strong> {{ junction_count }}</p>
+        {% if calculations %}
+        <p><strong>Average Queue:</strong> {{ calculations.avg_queue_m }} m</p>
+        <p><strong>Average Shockwave Speed:</strong> {{ calculations.avg_wave_speed }} km/hr</p>
+        {% endif %}
+    </div>
+
+    {% if selection_summary %}
+    <h3>Selected Junctions & Links</h3>
+    <div class="engine-status">
+        {% if selection_summary.nearest_junction %}
+        <p><strong>Nearest Junction:</strong> {{ selection_summary.nearest_junction.junction_id }} ({{ selection_summary.nearest_junction.distance_m }} m)</p>
+        {% endif %}
+        {% if selection_summary.connected_links %}
+        <p><strong>Connected Links:</strong> {{ selection_summary.connected_links | join(', ') }}</p>
+        {% endif %}
+        {% if selection_summary.critical_links %}
+        <p><strong>Critical Links:</strong> {{ selection_summary.critical_links | join(', ') }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if poi_summary %}
+    <h3>Traffic Generators (POIs)</h3>
+    <div class="engine-status">
+        <p><strong>Total POIs:</strong> {{ poi_summary.total_pois }}</p>
+        {% if poi_summary.types %}
+        <p><strong>Top Types:</strong>
+            {% for t in poi_summary.types[:6] %}
+                {{ t.type }} ({{ t.count }}){% if not loop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+        {% endif %}
+        {% if poi_summary.assumed_impacts %}
+        <ul>
+            {% for impact in poi_summary.assumed_impacts %}
+            <li>{{ impact }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Methodology -->
+    <h2>Methodology</h2>
+    {% if methodology_text %}
+    <div class="methodology-section">
+        <p>{{ methodology_text }}</p>
+    </div>
+    {% endif %}
+
+    {% if engine_status %}
+    <div class="engine-status">
+        <p><strong>Physics Engine:</strong> {{ engine_status.physics }}</p>
+        <p><strong>SUMO:</strong> {{ engine_status.sumo }}</p>
+        {% if engine_status.notes %}
+        <p><strong>Notes:</strong> {{ engine_status.notes }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if traffic_side %}
+    <div class="engine-status">
+        <p><strong>Driving Side Used:</strong>
+            {% if traffic_side == 'left' %}Left-hand traffic (LHT){% elif traffic_side == 'right' %}Right-hand traffic (RHT){% else %}--{% endif %}
+        </p>
+        <p><strong>Support Levels:</strong> SUMO_MUTABLE (simulated with mutation), PARAMETRIC_APPROX (estimated), SVG_ONLY (visual concept only)</p>
+    </div>
+    {% endif %}
+
+    {% if design_alternatives %}
+    <h3>Design Support Levels (Top Candidates)</h3>
+    <table>
+        <tr>
+            <th>Design</th>
+            <th>Support Level</th>
+            <th>Tier</th>
+            <th>Composite</th>
+            <th>Detailed SUMO</th>
+        </tr>
+        {% for d in design_alternatives[:6] %}
+        <tr>
+            <td>{{ (d.design_metadata.display_name if d.design_metadata and d.design_metadata.display_name else d.junction_type) }}</td>
+            <td>{{ (d.design_metadata.support_level if d.design_metadata and d.design_metadata.support_level else '--') }}</td>
+            <td>{{ d.tier }}</td>
+            <td>{{ d.composite_score if d.composite_score is not none else '--' }}</td>
+            <td>
+                {% if d.sumo_results and d.sumo_results.skipped %}SKIPPED{% elif d.sumo_results and d.sumo_results.runs %}RUN{% else %}--{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    <!-- Scenario Design -->
+    {% if scenario_design %}
+    <h2>Scenario Design</h2>
+    <table>
+        <tr>
+            <th>Scenario</th>
+            <th>Rationale</th>
+            <th>Selected</th>
+        </tr>
+        {% for scenario in scenario_design %}
+        <tr>
+            <td>{{ scenario.label }}</td>
+            <td>{{ scenario.rationale }}</td>
+            <td>{% if scenario.selected %}YES{% else %}--{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    <!-- Results: Simulation -->
+    <h2>Results - Simulation</h2>
+    <table class="calculations-table">
+        <tr>
+            <th>Simulation Status</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>SUMO Availability</td>
+            <td>
+                {% if sumo_metrics and sumo_metrics.skipped %}Skipped{% elif sumo_scenarios and sumo_scenarios.skipped %}Skipped{% elif sumo_metrics and sumo_metrics.success %}Computed{% elif sumo_metrics and sumo_metrics.error_message %}Failed{% elif sumo_scenarios and sumo_scenarios.runs %}Computed (scenario table){% else %}Not simulated{% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>Evidence Type</td>
+            <td>{{ simulation_wording.evidence_type if simulation_wording else "ESTIMATED" }}</td>
+        </tr>
+        <tr>
+            <td>Preferred Wording</td>
+            <td>{{ simulation_wording.preferred_term if simulation_wording else "estimated" }}</td>
+        </tr>
+        <tr>
+            <td>Geometry Mode</td>
+            <td>{{ geometry_fidelity.geometry_mode if geometry_fidelity else "osm_radius" }}</td>
+        </tr>
+        <tr>
+            <td>Geometry Fallback</td>
+            <td>{% if geometry_fidelity and geometry_fidelity.geometry_fallback_used %}Yes{% else %}No{% endif %}</td>
+        </tr>
+        <tr>
+            <td>Fallback Reason</td>
+            <td>{{ geometry_fidelity.geometry_fallback_reason if geometry_fidelity and geometry_fidelity.geometry_fallback_reason else "Not applicable" }}</td>
+        </tr>
+    </table>
+
+    {% if sumo_metrics and sumo_metrics.success %}
+    <table class="calculations-table">
+        <tr>
+            <th>Metric</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>Average Speed</td>
+            <td>{{ sumo_metrics.avg_speed_kph }} km/h</td>
+        </tr>
+        <tr>
+            <td>Average Delay</td>
+            <td>{{ sumo_metrics.avg_delay_sec }} sec</td>
+        </tr>
+        <tr>
+            <td>Average Waiting</td>
+            <td>{{ sumo_metrics.avg_waiting_time_sec }} sec</td>
+        </tr>
+        <tr>
+            <td>LOS Grade</td>
+            <td>{{ sumo_metrics.los_grade }}</td>
+        </tr>
+        <tr>
+            <td>Congestion Index</td>
+            <td>{{ sumo_metrics.congestion_index }}</td>
+        </tr>
+        <tr>
+            <td>Trips Completed</td>
+            <td>{{ sumo_metrics.completed_trips }} / {{ sumo_metrics.total_trips }}</td>
+        </tr>
+    </table>
+    {% elif sumo_metrics and sumo_metrics.skipped %}
+    <div class="engine-status">
+        <p><strong>SUMO run skipped.</strong></p>
+        <p><strong>Reason:</strong> {{ sumo_metrics.error_message }}</p>
+    </div>
+    {% elif sumo_scenarios and sumo_scenarios.skipped %}
+    <div class="engine-status">
+        <p><strong>SUMO run skipped.</strong></p>
+        <p><strong>Reason:</strong> {{ sumo_scenarios.skip_reason }}</p>
+    </div>
+    {% elif sumo_metrics and sumo_metrics.error_message %}
+    <div class="engine-status">
+        <p><strong>SUMO run failed.</strong></p>
+        <p><strong>Reason:</strong> {{ sumo_metrics.error_message }}</p>
+    </div>
+    {% else %}
+    <div class="engine-status">
+        <p><strong>SUMO run status:</strong> Not simulated</p>
+    </div>
+    {% endif %}
+
+    {% if sumo_scenarios and sumo_scenarios.runs %}
+    <h3>Scenario KPI Table</h3>
+    <table class="metrics-comparison">
+        <tr>
+            <th>Scenario</th>
+            <th>Avg Speed</th>
+            <th>Avg Delay</th>
+            <th>Throughput (vph)</th>
+            <th>Delay Delta</th>
+            <th>Throughput Delta</th>
+            <th>LOS</th>
+            <th>Geometry Mode</th>
+            <th>Fallback</th>
+            <th>Status</th>
+        </tr>
+        {% for row in sumo_scenarios.runs %}
+        <tr>
+            <td>{{ row.label or row.scenario }}</td>
+            <td>{{ row.avg_speed_kph }}</td>
+            <td>{{ row.avg_delay_sec }}</td>
+            <td>{{ row.throughput_vph or '--' }}</td>
+            <td>{{ row.delay_reduction_pct or '--' }}%</td>
+            <td>{{ row.throughput_gain_pct or '--' }}%</td>
+            <td>{{ row.los_grade or '--' }}</td>
+            <td>{{ row.geometry_mode or 'osm_radius' }}</td>
+            <td>{% if row.geometry_fallback_used %}Yes{% else %}No{% endif %}</td>
+            <td>{% if row.success %}OK{% else %}FAIL{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    <h3>Geometry Fidelity</h3>
+    <table class="metrics-comparison">
+        <tr>
+            <th>Metric</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>Fidelity Grade</td>
+            <td>{{ geometry_fidelity.fidelity_grade if geometry_fidelity else "F" }}</td>
+        </tr>
+        <tr>
+            <td>Centerline Coverage</td>
+            <td>{{ geometry_fidelity.centerline_coverage_pct if geometry_fidelity and geometry_fidelity.centerline_coverage_pct is not none else "N/A" }}%</td>
+        </tr>
+        <tr>
+            <td>Mean Offset</td>
+            <td>{{ geometry_fidelity.mean_offset_m if geometry_fidelity and geometry_fidelity.mean_offset_m is not none else "N/A" }} m</td>
+        </tr>
+        <tr>
+            <td>Max Offset</td>
+            <td>{{ geometry_fidelity.max_offset_m if geometry_fidelity and geometry_fidelity.max_offset_m is not none else "N/A" }} m</td>
+        </tr>
+        <tr>
+            <td>Node Snap Rate</td>
+            <td>{{ geometry_fidelity.node_snap_rate_pct if geometry_fidelity and geometry_fidelity.node_snap_rate_pct is not none else "N/A" }}%</td>
+        </tr>
+    </table>
+
+    <h3>Simulation Validity Matrix</h3>
+    <table class="metrics-comparison">
+        <tr>
+            <th>Component</th>
+            <th>Support</th>
+            <th>Evidence Type</th>
+            <th>Status</th>
+            <th>Note</th>
+        </tr>
+        {% if simulation_validity_matrix %}
+        {% for row in simulation_validity_matrix %}
+        <tr>
+            <td>{{ row.component }}</td>
+            <td>{{ row.support_level or "--" }}</td>
+            <td>{{ row.evidence_type }}</td>
+            <td>{{ row.status }}</td>
+            <td>{{ row.note }}</td>
+        </tr>
+        {% endfor %}
+        {% else %}
+        <tr>
+            <td>Design performance deltas</td>
+            <td>--</td>
+            <td>{{ simulation_wording.evidence_type if simulation_wording else "ESTIMATED" }}</td>
+            <td>not_simulated</td>
+            <td>Not simulated or matrix unavailable.</td>
+        </tr>
+        {% endif %}
+    </table>
+
+    <!-- Results: Physics -->
+    <h2>Results - Physics Analysis</h2>
+    {% if calculations %}
+    <table class="calculations-table">
+        <tr>
+            <th>Metric</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>Critical Links</td>
+            <td>{{ calculations.critical_link_count }}</td>
+        </tr>
+        <tr>
+            <td>Average Shockwave Speed</td>
+            <td>{{ calculations.avg_wave_speed }} km/hr</td>
+        </tr>
+        <tr>
+            <td>Average Queue Length</td>
+            <td>{{ calculations.avg_queue_m }} m</td>
+        </tr>
+        <tr>
+            <td>Total Links</td>
+            <td>{{ calculations.link_count }}</td>
+        </tr>
+    </table>
+    {% endif %}
+
+    {% if critical_links %}
+    <h3>Critical Links (LWR)</h3>
+    <table class="critical-links-table">
+        <tr>
+            <th>Link ID</th>
+            <th>Highway Type</th>
+            <th>Shockwave Speed</th>
+            <th>Cascade Time</th>
+            <th>Severity</th>
+        </tr>
+        {% for link in critical_links %}
+        <tr>
+            <td>{{ link.link_id }}</td>
+            <td>{{ link.highway_type }}</td>
+            <td>{{ link.shockwave_speed | round(1) }} km/hr</td>
+            <td>{{ link.cascade_time_min | round(1) }} min</td>
+            <td
+                class="{% if link.shockwave_speed < -25 %}severity-high{% elif link.shockwave_speed < -20 %}severity-medium{% else %}severity-low{% endif %}">
+                {% if link.shockwave_speed < -25 %}HIGH{% elif link.shockwave_speed < -20 %}MEDIUM{% else %}LOW{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+
+    <!-- Braess's Paradox Analysis -->
+    {% if braess_analysis %}
+    <h3>Braess's Paradox Analysis</h3>
+    <div
+        class="braess-analysis {% if braess_analysis.paradox_risk > 0.7 %}high-risk{% elif braess_analysis.paradox_risk < 0.3 %}low-risk{% endif %}">
+        <h3>Proposed Improvement: Link {{ braess_analysis.improvement_link_id }}</h3>
+        <p>
+            <span class="risk-value">{{ (braess_analysis.paradox_risk * 100) | round(0) }}%</span> Paradox Risk
+        </p>
+        <p><strong>System Cost Impact:</strong> {{ braess_analysis.system_cost_delta_pct | round(1) }}%
+            {% if braess_analysis.system_cost_delta_pct > 0 %}increase{% else %}decrease{% endif %}
+            in total travel time</p>
+        <p><strong>Recommendation:</strong>
+            {% if braess_analysis.recommendation == 'ABORT' %}
+            <span style="color: #dc3545; font-weight: bold;">ABORT</span> - Do not proceed with this capacity increase
+            {% elif braess_analysis.recommendation == 'CAUTION' %}
+            <span style="color: #ffc107; font-weight: bold;">CAUTION</span> - Proceed with careful monitoring
+            {% else %}
+            <span style="color: #28a745; font-weight: bold;">PROCEED</span> - Low paradox risk
+            {% endif %}
+        </p>
+        {% if braess_analysis.paradox_risk > 0.7 %}
+        <p><strong>Alternative Strategy:</strong> Consider signal optimization or demand management instead of capacity
+            increase.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+    <!-- Results: Safety -->
+    {% if accident_risk_points %}
+    <h2>Results - Safety & Risk</h2>
+    <p>Accident risk points classified by severity and user exposure. Values are normalized and reflect before/after impacts.</p>
+    {% if risk_table_note %}
+    <p><strong>Note:</strong> {{ risk_table_note }}</p>
+    {% endif %}
+    <table class="risk-table">
+        <tr>
+            <th>Point</th>
+            <th>Classification</th>
+            <th>Severity</th>
+            <th>Users at Risk</th>
+            <th>Before Risk</th>
+            <th>After Risk</th>
+            <th>Reduction</th>
+        </tr>
+        {% for point in accident_risk_points %}
+        <tr>
+            <td>R{{ loop.index }} ({{ point.id }})</td>
+            <td>{{ point.classification }}</td>
+            <td class="{% if point.severity == 'high' %}severity-high{% elif point.severity == 'medium' %}severity-medium{% else %}severity-low{% endif %}">
+                {{ point.severity | upper }}
+            </td>
+            <td>{{ point.at_risk_users | join(", ") }}</td>
+            <td>{{ point.before_risk }}</td>
+            <td>{{ point.after_risk }}</td>
+            <td>{{ point.reduction_pct }}%</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    <!-- Impact Summary -->
+    {% if before_metrics and after_metrics %}
+    <h2>Comparative Impact Summary</h2>
+    <table class="metrics-comparison">
+        <tr>
+            <th>Metric</th>
+            <th>Before</th>
+            <th>After</th>
+            <th>Change</th>
+            <th>Impact</th>
+        </tr>
+        {% if before_metrics.delay_sec and after_metrics.delay_sec %}
+        <tr>
+            <td>Average Delay</td>
+            <td>{{ before_metrics.delay_sec | round(1) }} sec</td>
+            <td>{{ after_metrics.delay_sec | round(1) }} sec</td>
+            <td
+                class="{% if after_metrics.delay_sec < before_metrics.delay_sec %}improvement{% else %}degradation{% endif %}">
+                {{ ((before_metrics.delay_sec - after_metrics.delay_sec) / before_metrics.delay_sec * 100) | round(1) }}%
+            </td>
+            <td>{% if after_metrics.delay_sec < before_metrics.delay_sec %}&check; Improved{% else %}&times; Degraded{% endif %}</td>
+        </tr>
+        {% endif %}
+        {% if before_metrics.queue_m and after_metrics.queue_m %}
+        <tr>
+            <td>Queue Length</td>
+            <td>{{ before_metrics.queue_m | round(1) }} m</td>
+            <td>{{ after_metrics.queue_m | round(1) }} m</td>
+            <td
+                class="{% if after_metrics.queue_m < before_metrics.queue_m %}improvement{% else %}degradation{% endif %}">
+                {{ ((before_metrics.queue_m - after_metrics.queue_m) / before_metrics.queue_m * 100) | round(1) }}%
+            </td>
+            <td>{% if after_metrics.queue_m < before_metrics.queue_m %}&check; Reduced{% else %}&times; Increased{% endif %}</td>
+        </tr>
+        {% endif %}
+        {% if before_metrics.los and after_metrics.los %}
+        <tr>
+            <td>Level of Service</td>
+            <td>{{ before_metrics.los }}</td>
+            <td>{{ after_metrics.los }}</td>
+            <td>-</td>
+            <td>{% if after_metrics.los < before_metrics.los %}&check; Improved{% elif after_metrics.los==before_metrics.los %}&rarr; No Change{% else %}&times; Degraded{% endif %}</td>
+        </tr>
+        {% endif %}
+        {% if before_metrics.v_c_ratio and after_metrics.v_c_ratio %}
+        <tr>
+            <td>V/C Ratio</td>
+            <td>{{ before_metrics.v_c_ratio | round(2) }}</td>
+            <td>{{ after_metrics.v_c_ratio | round(2) }}</td>
+            <td
+                class="{% if after_metrics.v_c_ratio < before_metrics.v_c_ratio %}improvement{% else %}degradation{% endif %}">
+                {{ ((before_metrics.v_c_ratio - after_metrics.v_c_ratio) / before_metrics.v_c_ratio * 100) | round(1) }}%
+            </td>
+            <td>{% if after_metrics.v_c_ratio < before_metrics.v_c_ratio %}&check; Improved{% else %}&times; Degraded{% endif %}</td>
+        </tr>
+        {% endif %}
+    </table>
+    {% endif %}
+
+    <!-- Recommendations -->
+    {% if detailed_recommendations %}
+    <h2>Recommendations</h2>
+    <div class="enhanced-recommendations">
+        {% for rec in detailed_recommendations %}
+        <div class="recommendation-card {{ rec.priority | lower }}">
+            <div class="rec-header">
+                <span class="priority-badge {{ rec.priority | lower }}">{{ rec.priority }}</span>
+                <h3>{{ rec.title }}</h3>
+            </div>
+            <div class="rec-body">
+                <p class="description">{{ rec.description }}</p>
+                {% if rec.reasoning %}
+                <div class="reasoning">
+                    <strong>Why:</strong> {{ rec.reasoning }}
+                </div>
+                {% endif %}
+                {% if rec.methodology %}
+                <div class="methodology">
+                    <strong>Method:</strong> {{ rec.methodology }}
+                </div>
+                {% endif %}
+                {% if rec.estimated_cost %}
+                <div class="cost-estimate">
+                    <strong>Estimated Cost:</strong> &#8377;{{ "{:,.0f}".format(rec.estimated_cost) }}
+                </div>
+                {% endif %}
+                {% if rec.estimated_benefit %}
+                <div class="cost-estimate">
+                    <strong>Expected Benefit:</strong> {{ rec.estimated_benefit }}
+                </div>
+                {% endif %}
+                {% if rec.cost_benefit_ratio %}
+                <div class="cost-estimate">
+                    <strong>Benefit-Cost Ratio:</strong> {{ rec.cost_benefit_ratio }}
+                </div>
+                {% endif %}
+                {% if rec.implementation_steps %}
+                <div class="reasoning">
+                    <strong>Implementation Steps:</strong>
+                    <ul>
+                        {% for step in rec.implementation_steps %}
+                        <li>{{ step }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                {% if rec.timeline %}
+                <div class="methodology">
+                    <strong>Timeline:</strong> {{ rec.timeline }}
+                </div>
+                {% endif %}
+                {% if rec.irc_references %}
+                <div class="references">
+                    <strong>Standards:</strong> {{ rec.irc_references | join(", ") }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if library_hits %}
+    <h3>Design Library References</h3>
+    <ul class="recommendations">
+        {% for hit in library_hits %}
+        <li class="recommendation-item medium">
+            <span class="priority-badge">REF</span>
+            <div class="issue">{{ hit.title }}</div>
+            <div class="action">{{ hit.excerpt }}</div>
+            <div class="rule-ref">
+                {{ hit.doc_id }}
+                {% if hit.page %} | p.{{ hit.page }}{% endif %}
+                {% if hit.chunk_id %} | chunk {{ hit.chunk_id }}{% endif %}
+                {% if hit.score %} | score {{ hit.score }}{% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <h3>Claim-Level Evidence</h3>
+    <table class="metrics-comparison">
+        <tr>
+            <th>Claim ID</th>
+            <th>Section</th>
+            <th>Claim</th>
+            <th>Evidence Type</th>
+            <th>Citations</th>
+        </tr>
+        {% if report_claims %}
+        {% for claim in report_claims %}
+        <tr>
+            <td>{{ claim.claim_id }}</td>
+            <td>{{ claim.section }}</td>
+            <td>{{ claim.claim_text }}</td>
+            <td>{{ claim.evidence_type }}</td>
+            <td>
+                {% if claim.citations %}
+                    {% for cite in claim.citations %}
+                        {{ cite.doc_id }}{% if cite.page %} p.{{ cite.page }}{% endif %}{% if cite.chunk_id %} ({{ cite.chunk_id }}){% endif %}{% if not loop.last %}; {% endif %}
+                    {% endfor %}
+                {% else %}
+                    No citation
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        {% else %}
+        <tr>
+            <td>N/A</td>
+            <td>General</td>
+            <td>No claim-level evidence extracted.</td>
+            <td>{{ simulation_wording.evidence_type if simulation_wording else "ESTIMATED" }}</td>
+            <td>No citation</td>
+        </tr>
+        {% endif %}
+    </table>
+
+    <!-- Implementation Planning -->
+    <h2>Implementation Planning</h2>
+    {% if validation_plan %}
+    <div class="validation-section">
+        <p>Phased implementation with temporary materials allows for evaluation before permanent investment.</p>
+        <div class="timeline">
+            {% for phase in validation_plan.phases %}
+            <div class="phase-card {% if loop.first %}first{% endif %} {% if loop.last %}last{% endif %}">
+                <div class="phase-header">
+                    <span class="phase-number">Phase {{ phase.phase_number }}</span>
+                    <span class="phase-duration">Days {{ phase.start_day }}-{{ phase.end_day }}</span>
+                </div>
+                <h4>{{ phase.name }}</h4>
+                <p>{{ phase.description }}</p>
+                {% if phase.activities %}
+                <ul class="activities">
+                    {% for activity in phase.activities[:3] %}
+                    <li>{{ activity }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {% if phase.estimated_cost > 0 %}
+                <div class="phase-cost">&#8377;{{ "{:,.0f}".format(phase.estimated_cost) }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if cost_benefit_summary %}
+    <div class="cost-benefit-section">
+        <h3>Cost-Benefit Summary</h3>
+        <div class="cost-benefit-grid">
+            <div class="cb-item">
+                <div class="cb-value">
+                    {% if cost_benefit_summary.implementation_cost is not none %}
+                    &#8377;{{ "{:,.0f}".format(cost_benefit_summary.implementation_cost) }}
+                    {% else %}
+                    N/A
+                    {% endif %}
+                </div>
+                <div class="cb-label">Implementation Cost</div>
+            </div>
+            <div class="cb-item">
+                <div class="cb-value">
+                    {% if cost_benefit_summary.annual_benefit is not none %}
+                    &#8377;{{ "{:,.0f}".format(cost_benefit_summary.annual_benefit) }}
+                    {% else %}
+                    N/A
+                    {% endif %}
+                </div>
+                <div class="cb-label">Annual Benefit</div>
+            </div>
+            <div class="cb-item highlight">
+                <div class="cb-value">
+                    {% if cost_benefit_summary.benefit_cost_ratio is not none %}
+                    {{ cost_benefit_summary.benefit_cost_ratio | round(1) }}x
+                    {% else %}
+                    N/A
+                    {% endif %}
+                </div>
+                <div class="cb-label">Benefit-Cost Ratio</div>
+            </div>
+            <div class="cb-item">
+                <div class="cb-value">
+                    {% if cost_benefit_summary.payback_years is not none %}
+                    {{ cost_benefit_summary.payback_years | round(1) }} years
+                    {% else %}
+                    N/A
+                    {% endif %}
+                </div>
+                <div class="cb-label">Payback Period</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if monitoring_plan %}
+    <h3>Monitoring Plan</h3>
+    <ul>
+        {% for item in monitoring_plan %}
+        <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if stakeholder_impacts %}
+    <h3>Stakeholder Impacts</h3>
+    <ul>
+        {% for item in stakeholder_impacts %}
+        <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <!-- Appendices -->
+    <h2>Appendices</h2>
+    {% if compliance_details %}
+    <h3>Compliance Summary</h3>
+    <table class="compliance-matrix">
+        <tr>
+            <th>Standard</th>
+            <th>Checks Passed</th>
+            <th>Checks Failed</th>
+            <th>Status</th>
+        </tr>
+        {% for standard in compliance_details %}
+        <tr>
+            <td>{{ standard.name }}</td>
+            <td>{{ standard.passed }}</td>
+            <td>{{ standard.failed }}</td>
+            <td class="{% if standard.failed == 0 %}pass{% else %}fail{% endif %}">
+                {% if standard.failed == 0 %}COMPLIANT{% else %}NON-COMPLIANT{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    {% if corridor_svg %}
+    <div class="geometry-section">
+        <h3>Existing Corridor Geometry (OSM-aligned)</h3>
+        <div class="geometry-item">
+            <h4>Network Plan View</h4>
+            <div class="svg-container">
+                {{ corridor_svg.svg | safe }}
+            </div>
+            <p class="engine-status">
+                Coverage: {{ corridor_svg.link_count }} links &mdash; {{ corridor_svg.width_m }} m x {{ corridor_svg.height_m }} m
+            </p>
+        </div>
+    </div>
+    {% else %}
+    <div class="engine-status">
+        <p><strong>Existing corridor SVG not available.</strong></p>
+        <p>This does not imply SUMO failure. Refer to Results - Simulation for engine status.</p>
+    </div>
+    {% endif %}
+
+    {% if geometry_svgs %}
+    <div class="geometry-section">
+        <h3>Existing Junction Geometry (OSM)</h3>
+        {% for junction_id, svg in geometry_svgs.items() if 'existing' in junction_id %}
+        <div class="geometry-item">
+            <h4>Junction {{ junction_id }}</h4>
+            <div class="svg-container">
+                {{ svg | safe }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% elif recommendations %}
+    <h2>Recommendations</h2>
+    <ul class="recommendations">
+        {% for rec in recommendations %}
+        {% set priority = (rec.priority or rec.severity or "medium") | lower %}
+        <li class="recommendation-item {{ priority }}">
+            <span class="priority-badge">{{ priority | upper }}</span>
+            <div class="issue">{{ rec.issue or rec.title or rec.description or "Recommendation" }}</div>
+            {% if rec.action %}
+            <div class="action">{{ rec.action }}</div>
+            {% endif %}
+            {% if rec.rule %}
+            <div class="rule-ref">Reference: {{ rec.rule }}</div>
+            {% elif rec.irc_clause %}
+            <div class="rule-ref">Reference: {{ rec.irc_clause }}</div>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if design_matches %}
+    <div class="page-break"></div>
+    <h3>Design Specifications (Matched to Selected Junction)</h3>
+    <table class="metrics-comparison">
+        <tr>
+            <th>Design</th>
+            <th>Geometry</th>
+            <th>Match Score</th>
+            <th>Dimensions</th>
+            <th>Capacity</th>
+        </tr>
+        {% for design in design_matches %}
+        <tr>
+            <td>{{ design.name }}</td>
+            <td>{{ design.geometry_type }}</td>
+            <td>{{ design.match_score }}</td>
+            <td>
+                {% if design.dimensions %}
+                    {% for key, value in design.dimensions.items() %}
+                        {{ key }}: {{ value }}<br />
+                    {% endfor %}
+                {% else %}
+                    --
+                {% endif %}
+            </td>
+            <td>
+                {% if design.capacity %}
+                    {% for key, value in design.capacity.items() %}
+                        {{ key }}: {{ value }}<br />
+                    {% endfor %}
+                {% else %}
+                    --
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    {% if geometry_svgs %}
+    <div class="geometry-section">
+        <h3>Concept Design Geometry (Parametric)</h3>
+        {% for junction_id, svg in geometry_svgs.items() if 'existing' not in junction_id %}
+        <div class="geometry-item">
+            <h4>Junction {{ junction_id }}</h4>
+            <div class="svg-container">
+                {{ svg | safe }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if external_data %}
+    <h3>External Snapshot</h3>
+    <div class="engine-status">
+        {% if external_data.avg_speed_kph %}
+        <p><strong>Traffic Speed:</strong> {{ external_data.avg_speed_kph }} km/h</p>
+        {% endif %}
+        {% if external_data.weather %}
+        <p><strong>Weather:</strong> {{ external_data.weather.temperature_c }} C, wind {{ external_data.weather.wind_speed_kph }} km/h</p>
+        {% endif %}
+        {% if external_data.summary %}
+        <p>{{ external_data.summary }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if sumo_scenarios and sumo_scenarios.runs %}
+    <h3>SUMO Log Tail (Latest)</h3>
+    {% set log_tail = None %}
+    {% for row in sumo_scenarios.runs %}
+        {% if row.log_tail %}
+            {% set log_tail = row.log_tail %}
+        {% endif %}
+    {% endfor %}
+    {% if log_tail %}
+    <pre class="engine-status">{{ log_tail }}</pre>
+    {% else %}
+    <p class="engine-status">No SUMO log output captured.</p>
+    {% endif %}
+    {% endif %}
+
+    {% if junction_inventory %}
+    <div class="page-break"></div>
+    <h3>Appendix A: Junction Inventory</h3>
+    <table class="metrics-comparison">
+        <tr>
+            <th>Junction</th>
+            <th>Type</th>
+            <th>Control</th>
+            <th>Lanes</th>
+            <th>Lat</th>
+            <th>Lon</th>
+        </tr>
+        {% set junction_limit = 200 %}
+        {% for j in junction_inventory[:junction_limit] %}
+        <tr>
+            <td>{{ j.junction_id }}</td>
+            <td>{{ j.junction_type }}</td>
+            <td>{{ j.control_type }}</td>
+            <td>{{ j.lane_count }}</td>
+            <td>{{ j.lat }}</td>
+            <td>{{ j.lon }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if junction_inventory|length > junction_limit %}
+    <p class="engine-status">Showing first {{ junction_limit }} junctions. Export the full inventory for complete coverage.</p>
+    {% endif %}
+    {% endif %}
+
+    {% if link_inventory %}
+    <div class="page-break"></div>
+    <h3>Appendix B: Link Inventory</h3>
+    <table class="metrics-comparison">
+        <tr>
+            <th>Link</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Length (m)</th>
+            <th>Lanes</th>
+            <th>Type</th>
+            <th>Speed (kph)</th>
+        </tr>
+        {% set link_limit = 300 %}
+        {% for link in link_inventory[:link_limit] %}
+        <tr>
+            <td>{{ link.link_id }}</td>
+            <td>{{ link.from_junction }}</td>
+            <td>{{ link.to_junction }}</td>
+            <td>{{ link.length_m }}</td>
+            <td>{{ link.lanes }}</td>
+            <td>{{ link.highway_type }}</td>
+            <td>{{ link.speed_kph or '--' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if link_inventory|length > link_limit %}
+    <p class="engine-status">Showing first {{ link_limit }} links. Export the full inventory for complete coverage.</p>
+    {% endif %}
+    {% endif %}
+
+    {% if sensitivity_analysis %}
+    <h3>Sensitivity Analysis</h3>
+    <ul>
+        {% for item in sensitivity_analysis %}
+        <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if uncertainty_notes %}
+    <h3>Uncertainty Notes</h3>
+    <ul>
+        {% for item in uncertainty_notes %}
+        <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Generated by Axiom Urban v4.3 - AI-Augmented Traffic Corridor Analysis Platform</p>
+        <p>This report is for planning purposes only. Final designs must be verified by a licensed traffic engineer.</p>
+        <p>&copy; {{ current_year }} Axiom Urban. Analysis orchestrated by Gemini 3.</p>
+    </div>
+</body>
+
+</html>

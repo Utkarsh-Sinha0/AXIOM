@@ -1,0 +1,2 @@
+export { AxiomIcon } from './AxiomIcon';
+

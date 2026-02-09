@@ -1,0 +1,545 @@
+# AXIOM Urban V4.0 - Production Docker Compose Configuration
+# Optimized for production deployment with security and monitoring.
+#
+# Usage (local production prototype):
+#   docker compose -f docker-compose.prod.yml --profile local-redis up -d --build
+#
+# Prerequisites:
+#   - GEMINI_API_KEY is required (ingestion, orchestration, and report polishing depend on it)
+#   - Set POSTGRES_PASSWORD to a strong secret
+#   - Configure SSL certificates in nginx/certs/ (otherwise nginx generates a self-signed fallback cert)
+
+services:
+  # PostgreSQL 17 with PostGIS 3.5
+  postgres:
+    image: postgis/postgis:17-3.5-alpine
+    container_name: axiom-postgres-prod
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-axiom}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:-axiom}
+      # Production settings
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+      # Performance tuning
+      POSTGRES_SHARED_PRELOAD_LIBRARIES: "pg_stat_statements"
+      POSTGRES_MAX_CONNECTIONS: "200"
+      POSTGRES_SHARED_BUFFERS: "256MB"
+      POSTGRES_EFFECTIVE_CACHE_SIZE: "1GB"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+      - ./scripts/backup.sh:/usr/local/bin/backup.sh:ro
+    # No exposed ports in production - internal only
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-axiom} -d ${POSTGRES_DB:-axiom}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.7"
+          memory: 2G
+        reservations:
+          cpus: "0.3"
+          memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+        labels: "service=postgres,environment=production"
+    networks:
+      - axiom-internal
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - "traefik.enable=false"
+
+  # Redis for caching and pub/sub
+  # Use profiles=["local-redis"] to start a local container.
+  # For managed Redis (e.g. Redis Cloud), set PROD_REDIS_URL in .env and skip this service.
+  redis:
+    image: redis:8-alpine
+    container_name: axiom-redis-prod
+    profiles:
+      - local-redis
+    restart: always
+    command: >
+      redis-server 
+      --requirepass ${REDIS_PASSWORD:-axiom_redis_secret}
+      --appendonly yes 
+      --maxmemory 1536mb 
+      --maxmemory-policy allkeys-lru
+      --tcp-keepalive 60
+      --timeout 0
+      --save 900 1
+      --save 300 10
+      --save 60 10000
+    volumes:
+      - redis_data:/data
+    # No exposed ports in production - internal only
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-axiom_redis_secret}", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.3"
+          memory: 1G
+        reservations:
+          cpus: "0.1"
+          memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
+        labels: "service=redis,environment=production"
+    networks:
+      - axiom-internal
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - "traefik.enable=false"
+
+  # Physics Engine (gRPC)
+  physics:
+    build:
+      context: .
+      dockerfile: physics/Dockerfile
+      target: production
+    image: axiom-physics:${VERSION:-latest}
+    container_name: axiom-physics-prod
+    restart: always
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-axiom}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-axiom}
+      GRPC_PORT: 50051
+      MAX_WORKERS: 2
+      LOG_LEVEL: WARNING
+      LOG_FORMAT: json
+      # Performance settings
+      GRPC_MAX_MESSAGE_LENGTH: "4194304"  # 4MB
+      GRPC_MAX_WORKERS: 4
+    # No exposed ports in production - internal only
+    expose:
+      - "50051"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 2G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
+        labels: "service=physics,environment=production"
+    networks:
+      - axiom-internal
+      - axiom-external
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=100M
+      - /app/__pycache__:size=10M
+    labels:
+      - "traefik.enable=false"
+
+  # FastAPI Backend
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: production
+    image: axiom-api:${VERSION:-latest}
+    container_name: axiom-api-prod
+    restart: always
+    env_file:
+      - .env
+    environment:
+      # Override service-to-service URLs for Docker networking
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-axiom}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-axiom}
+      # Deterministic default for script/manual prod path:
+      # local redis container when --profile local-redis is enabled.
+      # Override with PROD_REDIS_URL for managed Redis.
+      REDIS_URL: ${PROD_REDIS_URL:-redis://:${REDIS_PASSWORD:-axiom_redis_secret}@redis:6379/0}
+      # Required in production (ingestion/orchestration/report polishing)
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY must be set}
+      GEMINI_API_KEYS: ${GEMINI_API_KEYS:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3}
+      AXIOM_AGENTIC_MODE: ${AXIOM_AGENTIC_MODE:-1}
+      # Frontend map rendering (public pk.* token only).
+      MAPBOX_PUBLIC_TOKEN: ${MAPBOX_PUBLIC_TOKEN:-}
+      PHYSICS_GRPC_URL: physics:50051
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      DEBUG: "false"
+      REPORTS_DIR: /var/lib/axiom/reports
+      LOG_LEVEL: INFO
+      LOG_FORMAT: json
+      ENGINE_STRICT_MODE: "true"
+      # Security
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://axiom.example.com}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - reports_data:/var/lib/axiom/reports
+      - uploads_data:/var/lib/axiom/uploads
+    # No exposed ports in production - internal only
+    expose:
+      - "8000"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/api/v1/health/live" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      # Redis dependency removed: use Redis Cloud (set PROD_REDIS_URL in .env)
+      # or start local Redis with: docker compose --profile local-redis up
+      physics:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1.3"
+          memory: 2G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "10"
+        labels: "service=api,environment=production"
+    networks:
+      - axiom-internal
+      - axiom-external
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=200M
+      - /app/__pycache__:size=20M
+      - /app/alembic/__pycache__:size=10M
+    labels:
+      - "traefik.enable=false"
+
+  migrate:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: production
+    image: axiom-api:${VERSION:-latest}
+    container_name: axiom-migrate-prod
+    restart: "no"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-axiom}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-axiom}
+      REDIS_URL: ${PROD_REDIS_URL:-redis://:${REDIS_PASSWORD:-axiom_redis_secret}@redis:6379/0}
+      PHYSICS_GRPC_URL: physics:50051
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - axiom-internal
+      - axiom-external
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    security_opt:
+      - no-new-privileges:true
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: production
+    image: axiom-api:${VERSION:-latest}
+    container_name: axiom-worker-prod
+    restart: always
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-axiom}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-axiom}
+      REDIS_URL: ${PROD_REDIS_URL:-redis://:${REDIS_PASSWORD:-axiom_redis_secret}@redis:6379/0}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY must be set}
+      GEMINI_API_KEYS: ${GEMINI_API_KEYS:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3}
+      AXIOM_AGENTIC_MODE: ${AXIOM_AGENTIC_MODE:-1}
+      MAPBOX_PUBLIC_TOKEN: ${MAPBOX_PUBLIC_TOKEN:-}
+      PHYSICS_GRPC_URL: physics:50051
+      REPORTS_DIR: /var/lib/axiom/reports
+      LOG_LEVEL: INFO
+      LOG_FORMAT: json
+      ENGINE_STRICT_MODE: "true"
+      PYTHONDONTWRITEBYTECODE: "1"
+    command: ["python", "-m", "app.worker"]
+    healthcheck:
+      disable: true
+    volumes:
+      - reports_data:/var/lib/axiom/reports
+      - uploads_data:/var/lib/axiom/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      physics:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
+        labels: "service=worker,environment=production"
+    networks:
+      - axiom-internal
+      - axiom-external
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=200M
+      - /app/__pycache__:size=20M
+    labels:
+      - "traefik.enable=false"
+
+  # Frontend with Nginx
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: production
+    image: axiom-frontend:${VERSION:-latest}
+    container_name: axiom-frontend-prod
+    restart: always
+    environment:
+      - NODE_ENV=production
+    expose:
+      - "3000"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:3000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    depends_on:
+      - api
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          cpus: "0.1"
+          memory: 128M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+        labels: "service=frontend,environment=production"
+    networks:
+      - axiom-internal
+      - axiom-external
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`${DOMAIN:-axiom.example.com}`)"
+      - "traefik.http.routers.frontend.tls=true"
+      - "traefik.http.services.frontend.loadbalancer.server.port=3000"
+
+  # Nginx Reverse Proxy (only publicly exposed service)
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile.prod
+    image: axiom-nginx:${VERSION:-latest}
+    container_name: axiom-nginx-prod
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    healthcheck:
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    volumes:
+      - ./nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - reports_data:/var/lib/axiom/reports:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: 256M
+        reservations:
+          cpus: "0.1"
+          memory: 64M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+        labels: "service=nginx,environment=production"
+    networks:
+      - axiom-internal
+      - axiom-external
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=10M
+      - /var/run:noexec,nosuid,size=10M
+      - /var/cache/nginx:noexec,nosuid,size=100M
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.nginx.rule=Host(`${DOMAIN:-axiom.example.com}`)"
+      - "traefik.http.routers.nginx.tls=true"
+
+  # Monitoring with Prometheus (optional)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: axiom-prometheus-prod
+    restart: always
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    expose:
+      - "9090"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 1G
+        reservations:
+          cpus: "0.1"
+          memory: 256M
+    networks:
+      - axiom-internal
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - "traefik.enable=false"
+
+  # Grafana for visualization (optional)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: axiom-grafana-prod
+    restart: always
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    expose:
+      - "3000"
+    depends_on:
+      - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.3"
+          memory: 512M
+        reservations:
+          cpus: "0.1"
+          memory: 128M
+    networks:
+      - axiom-internal
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - "traefik.enable=false"
+
+networks:
+  axiom-internal:
+    driver: bridge
+    internal: true  # No external access
+    labels:
+      - "axiom.network=internal"
+  axiom-external:
+    driver: bridge
+    labels:
+      - "axiom.network=external"
+
+volumes:
+  # Keep volume definitions minimal to avoid Docker Compose prompting to recreate
+  # existing volumes when unrelated compose changes occur.
+  postgres_data:
+  redis_data:
+  reports_data:
+  # These existing volumes were created with explicit labels in earlier runs; keep the labels
+  # to avoid Docker Compose prompting to recreate them.
+  uploads_data:
+    labels:
+      - "axiom.volume=uploads"
+  prometheus_data:
+    labels:
+      - "axiom.volume=prometheus"
+  grafana_data:
+    labels:
+      - "axiom.volume=grafana"

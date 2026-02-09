@@ -1,0 +1,154 @@
+# AXIOM Urban V4.0 - Oracle Cloud Free Tier (ARM) Docker Compose Override
+#
+# Designed for the Always Free ARM Ampere A1 VM:
+#   4 OCPU, 24 GB RAM, 200 GB block storage
+#
+# Usage:
+#   # First time setup
+#   cp .env.oracle.example .env
+#   # Edit .env with your secrets
+#
+#   # NOTE: This file is an override only and must be combined with docker-compose.prod.yml.
+#
+#   # Start all services
+#   docker compose -f docker-compose.prod.yml -f docker-compose.oracle.yml up -d --build
+#
+#   # Or with local Redis (if not using managed Redis):
+#   docker compose -f docker-compose.prod.yml -f docker-compose.oracle.yml --profile local-redis up -d --build
+
+services:
+  # PostgreSQL 17 + PostGIS 3.5 (ARM native via postgis/postgis multi-arch image)
+  postgres:
+    # Override resource limits for 24 GB RAM VM
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 4G
+        reservations:
+          cpus: "0.5"
+          memory: 1G
+    environment:
+      # Tuned for 4 GB allocation on ARM
+      POSTGRES_SHARED_BUFFERS: "1024MB"
+      POSTGRES_EFFECTIVE_CACHE_SIZE: "3GB"
+      POSTGRES_WORK_MEM: "16MB"
+      POSTGRES_MAINTENANCE_WORK_MEM: "256MB"
+      POSTGRES_MAX_CONNECTIONS: "100"
+    command: >
+      postgres
+      -c shared_buffers=1024MB
+      -c effective_cache_size=3GB
+      -c work_mem=16MB
+      -c maintenance_work_mem=256MB
+      -c max_connections=100
+      -c checkpoint_completion_target=0.9
+      -c wal_buffers=32MB
+      -c random_page_cost=1.1
+      -c effective_io_concurrency=200
+      -c min_wal_size=256MB
+      -c max_wal_size=1GB
+      -c log_min_duration_statement=500
+
+  redis:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 2G
+        reservations:
+          cpus: "0.1"
+          memory: 256M
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD:-axiom_redis_secret}
+      --appendonly yes
+      --maxmemory 1536mb
+      --maxmemory-policy allkeys-lru
+      --tcp-keepalive 60
+      --timeout 0
+      --save 900 1
+      --save 300 10
+      --save 60 10000
+
+  physics:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 4G
+        reservations:
+          cpus: "0.3"
+          memory: 512M
+    environment:
+      GRPC_MAX_WORKERS: 2
+      MAX_WORKERS: 2
+
+  api:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 4G
+        reservations:
+          cpus: "0.5"
+          memory: 1G
+    environment:
+      WORKERS: 2
+      # Increase start period for ARM (slower cold boot)
+    healthcheck:
+      start_period: 180s
+
+  worker:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 4G
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+
+  frontend:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 1G
+        reservations:
+          cpus: "0.1"
+          memory: 128M
+
+  nginx:
+    ports:
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.3"
+          memory: 512M
+        reservations:
+          cpus: "0.1"
+          memory: 64M
+
+  # Disable heavy monitoring on free tier to save resources
+  prometheus:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 128M
+
+  grafana:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: 256M
+        reservations:
+          cpus: "0.05"
+          memory: 64M

@@ -1,0 +1,440 @@
+// AXIOM Urban V3.0 - Physics Engine Protocol Buffers
+// Defines gRPC services for traffic physics calculations
+// Sprint 3: Enhanced Physics Engine with Queue, Pedestrian, and Stress models
+
+syntax = "proto3";
+
+package physics;
+
+option go_package = "physics/";
+
+// ============================================================================
+// LWR Shockwave Service
+// Calculates traffic shockwaves using Lighthill-Whitham-Richards model
+// ============================================================================
+
+service LWRService {
+  // Calculate shockwave metrics for all links in a job's corridor
+  rpc CalculateShockwaveBatch(JobRequest) returns (LWRBatchResponse);
+  
+  // Calculate shockwave for a single link (for testing)
+  rpc CalculateShockwave(LinkRequest) returns (LinkResult);
+}
+
+// Request for batch shockwave calculation
+message JobRequest {
+  string job_id = 1;  // UUID of the analysis job
+}
+
+// Request for single link calculation
+message LinkRequest {
+  int32 link_id = 1;
+  double flow_in_vph = 2;       // Incoming flow (vehicles per hour)
+  double flow_out_vph = 3;      // Outgoing flow (vehicles per hour)
+  double length_m = 4;          // Link length in meters
+  int32 lane_count = 5;         // Number of lanes
+  double free_flow_speed = 6;   // Free flow speed (km/hr)
+  double jam_density = 7;       // Jam density (vehicles/km/lane)
+}
+
+// Result for a single link
+message LinkResult {
+  int32 link_id = 1;
+  double wave_speed = 2;        // Shockwave speed (km/hr, negative = upstream)
+  double density_critical = 3;  // Critical density (veh/km)
+  double queue_length_m = 4;    // Estimated queue length
+  double cascade_time_min = 5;  // Time to cascade to upstream junction
+  bool is_critical = 6;         // True if wave_speed < -15 km/hr
+}
+
+// Response for batch calculation
+message LWRBatchResponse {
+  string job_id = 1;
+  int32 total_links_analyzed = 2;
+  repeated int32 critical_link_ids = 3;  // Links with wave_speed < -15
+  repeated LinkResult results = 4;
+  int64 execution_time_ms = 5;
+  string error_message = 6;              // Empty if successful
+}
+
+// ============================================================================
+// Braess Paradox Detection Service
+// Detects if adding capacity will worsen overall network performance
+// ============================================================================
+
+service BraessService {
+  // Detect Braess's paradox for a proposed capacity improvement
+  rpc DetectParadox(ParadoxRequest) returns (ParadoxResponse);
+  
+  // Calculate user equilibrium flows for a network
+  rpc CalculateEquilibrium(EquilibriumRequest) returns (EquilibriumResponse);
+}
+
+// Request for paradox detection
+message ParadoxRequest {
+  string job_id = 1;              // UUID of the analysis job
+  int32 improvement_link_id = 2;  // Link to test for capacity increase
+  double capacity_increase = 3;   // Factor to increase capacity (default 1.5 = 50%)
+}
+
+// Response with paradox analysis
+message ParadoxResponse {
+  string job_id = 1;
+  int32 improvement_link_id = 2;
+  double baseline_system_cost = 3;    // Total travel time before improvement
+  double improved_system_cost = 4;    // Total travel time after improvement
+  double system_cost_delta_pct = 5;   // Percentage change (positive = worse)
+  double paradox_risk = 6;            // Normalized risk score (0-1)
+  string recommendation = 7;          // ABORT, CAUTION, or PROCEED
+  int32 iterations = 8;               // Frank-Wolfe iterations for convergence
+  int64 execution_time_ms = 9;
+  string error_message = 10;
+}
+
+// Request for equilibrium calculation
+message EquilibriumRequest {
+  string job_id = 1;
+  repeated ODPair demands = 2;  // Origin-destination demands
+}
+
+// Origin-destination pair with demand
+message ODPair {
+  int32 origin_junction_id = 1;
+  int32 destination_junction_id = 2;
+  double demand_vph = 3;  // Vehicles per hour
+}
+
+// Response with equilibrium flows
+message EquilibriumResponse {
+  string job_id = 1;
+  repeated LinkFlow flows = 2;
+  double total_system_cost = 3;
+  int32 iterations = 4;
+  double relative_gap = 5;
+  int64 execution_time_ms = 6;
+  string error_message = 7;
+}
+
+// Flow on a single link
+message LinkFlow {
+  int32 link_id = 1;
+  double flow_vph = 2;
+  double travel_time_min = 3;
+  double volume_capacity_ratio = 4;
+}
+
+// ============================================================================
+// Health Check Service
+// Standard gRPC health checking
+// ============================================================================
+
+service Health {
+  rpc Check(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+message HealthCheckRequest {
+  string service = 1;
+}
+
+message HealthCheckResponse {
+  enum ServingStatus {
+    UNKNOWN = 0;
+    SERVING = 1;
+    NOT_SERVING = 2;
+  }
+  ServingStatus status = 1;
+}
+
+// ============================================================================
+// Queue Model Service (Sprint 3 - S3-T1)
+// HCM-based queue length calculations
+// ============================================================================
+
+service QueueService {
+  // Calculate queue metrics for a signalized intersection approach
+  rpc CalculateQueue(QueueRequest) returns (QueueResponse);
+  
+  // Detect spillback risk
+  rpc DetectSpillback(SpillbackRequest) returns (SpillbackResponse);
+}
+
+// Request for queue calculation
+message QueueRequest {
+  double arrival_rate_vph = 1;      // Arrival rate (vehicles per hour)
+  double service_rate_vph = 2;      // Service rate (vehicles per hour)
+  double red_time_sec = 3;          // Red phase duration (seconds)
+  double cycle_time_sec = 4;        // Total cycle time (seconds)
+  int32 num_lanes = 5;              // Number of lanes
+  double avg_vehicle_length_m = 6;  // Average vehicle length (meters)
+  string model = 7;                 // "D_D_1" or "M_D_1"
+}
+
+// Response with queue metrics
+message QueueResponse {
+  double v_c_ratio = 1;                // Volume to capacity ratio
+  double max_queue_length_veh = 2;     // Maximum queue in vehicles
+  double max_queue_length_m = 3;       // Maximum queue in meters
+  double avg_delay_sec = 4;            // Average delay per vehicle
+  string los_grade = 5;                // Level of Service (A-F)
+  bool spillback_risk = 6;             // True if queue may spill back
+  string model_used = 7;               // Model used for calculation
+  string error_message = 8;
+}
+
+// Request for spillback detection
+message SpillbackRequest {
+  double max_queue_length_m = 1;       // Queue length from QueueResponse
+  double available_storage_m = 2;      // Available storage distance
+}
+
+// Response for spillback detection
+message SpillbackResponse {
+  bool spillback_occurs = 1;
+  double overflow_m = 2;               // Overflow distance if spillback
+  string error_message = 3;
+}
+
+// ============================================================================
+// Pedestrian Model Service (Sprint 3 - S3-T2)
+// Pedestrian and NMT flow calculations
+// ============================================================================
+
+service PedestrianService {
+  // Calculate pedestrian crossing requirements
+  rpc CalculateCrossingTime(PedestrianRequest) returns (PedestrianResponse);
+  
+  // Calculate pedestrian LOS
+  rpc CalculatePedestrianLOS(PedestrianLOSRequest) returns (PedestrianLOSResponse);
+}
+
+// Request for pedestrian crossing calculation
+message PedestrianRequest {
+  double crossing_distance_m = 1;      // Crosswalk length (meters)
+  double pedestrian_speed_m_s = 2;     // Walking speed (m/s), default 1.2
+  double startup_time_sec = 3;         // Startup time (seconds), default 3.0
+  double clearance_time_sec = 4;       // Clearance time (seconds)
+}
+
+// Response with pedestrian crossing requirements
+message PedestrianResponse {
+  double min_green_time_sec = 1;       // Minimum pedestrian green
+  double flashing_dont_walk_sec = 2;   // FDW interval
+  double total_ped_phase_sec = 3;      // Total pedestrian phase
+  string error_message = 4;
+}
+
+// Request for pedestrian LOS calculation
+message PedestrianLOSRequest {
+  double flow_rate_ped_min_m = 1;      // Flow rate (ped/min/m)
+  double walkway_width_m = 2;          // Effective walkway width
+  double pedestrian_space_m2 = 3;      // Space per pedestrian (m²)
+}
+
+// Response with pedestrian LOS
+message PedestrianLOSResponse {
+  string los_grade = 1;                // Level of Service (A-F)
+  double space_per_ped_m2 = 2;         // Calculated space per pedestrian
+  double delay_sec = 3;                // Average pedestrian delay
+  string error_message = 4;
+}
+
+// ============================================================================
+// Stress Test Service (Sprint 3 - S3-T3)
+// Peak load stress testing
+// ============================================================================
+
+service StressTestService {
+  // Run stress test for a scenario
+  rpc RunStressTest(StressTestRequest) returns (StressTestResponse);
+  
+  // Run all predefined stress scenarios
+  rpc RunAllScenarios(StressAllRequest) returns (StressAllResponse);
+  
+  // Find capacity breakdown point
+  rpc FindBreakdownPoint(BreakdownRequest) returns (BreakdownResponse);
+}
+
+// ============================================================================
+// SUMO Simulation Service (Sprint 9)
+// Runs SUMO simulations for corridor-level validation
+// ============================================================================
+
+service SumoService {
+  rpc RunSimulation(SumoSimulationRequest) returns (SumoSimulationResponse);
+}
+
+// Driving-side selection. If unspecified, the physics service should infer
+// (India => LHT, rest-of-world default => RHT) unless the backend overrides it.
+enum TrafficSide {
+  TRAFFIC_SIDE_UNSPECIFIED = 0;
+  TRAFFIC_SIDE_LEFT = 1;
+  TRAFFIC_SIDE_RIGHT = 2;
+}
+
+// How the caller intends to apply a design in SUMO.
+// This MUST NOT be interpreted as "simulated" unless the physics service
+// actually mutates the network/control before running SUMO.
+enum MutationMode {
+  MUTATION_MODE_UNSPECIFIED = 0;
+  MUTATION_MODE_NONE = 1;
+  MUTATION_MODE_SUMO_MUTABLE = 2;
+  MUTATION_MODE_PARAMETRIC_APPROX = 3;
+  MUTATION_MODE_SVG_ONLY = 4;
+}
+
+// Geometry source used to build the SUMO net.
+enum GeometryMode {
+  GEOMETRY_MODE_UNSPECIFIED = 0;
+  GEOMETRY_MODE_OSM_RADIUS = 1;
+  GEOMETRY_MODE_GEOJSON_EXACT = 2;
+  GEOMETRY_MODE_GEOJSON_FALLBACK = 3;
+}
+
+message SumoSimulationRequest {
+    string job_id = 1;
+    double lat = 2;
+    double lon = 3;
+    int32 radius_m = 4;
+    int32 duration_sec = 5;
+    int32 total_vehicles = 6;
+    int32 random_seed = 7;
+    // Optional scenario label (baseline, max_safety, max_throughput, balanced).
+    string scenario = 8;
+    // Optional vehicle mix for heterogeneous traffic (weights need not sum to 1).
+    repeated VehicleMixEntry vehicle_mix = 9;
+    // Optional tuning overrides for this scenario.
+    SumoScenarioTuning scenario_tuning = 10;
+
+    // Optional jurisdiction overrides.
+    TrafficSide traffic_side = 11;
+
+    // Optional design metadata for traceability.
+    string design_family_id = 12;
+    MutationMode mutation_mode = 13;
+    // Optional uploaded GeoJSON FeatureCollection (serialized JSON string).
+    string geometry_geojson = 14;
+    GeometryMode geometry_mode = 15;
+  }
+
+message VehicleMixEntry {
+  string type_id = 1;
+  double weight = 2;
+}
+
+message SumoScenarioTuning {
+  bool use_defaults = 1;
+  map<string, double> global_scaling = 2;
+  repeated VTypeTuning vtypes = 3;
+}
+
+message VTypeTuning {
+  string type_id = 1;
+  map<string, double> params = 2;
+}
+
+message SumoSimulationResponse {
+  string job_id = 1;
+  bool success = 2;
+  string error_message = 3;
+  double avg_speed_kph = 4;
+  double avg_delay_sec = 5;
+  double avg_waiting_time_sec = 6;
+  double avg_trip_duration_sec = 7;
+  string los_grade = 8;
+  double congestion_index = 9;
+  int32 total_trips = 10;
+  int32 completed_trips = 11;
+  string metrics_json = 12;
+  string scenario = 13;
+
+  // Echo resolved metadata for report/debug traceability when provided.
+  TrafficSide traffic_side = 14;
+  string design_family_id = 15;
+  MutationMode mutation_mode = 16;
+  GeometryMode geometry_mode = 17;
+  bool geometry_fallback_used = 18;
+  string geometry_fallback_reason = 19;
+}
+
+// Stress test scenario enum
+enum StressScenario {
+  STRESS_NORMAL = 0;
+  STRESS_PEAK_HOUR = 1;
+  STRESS_EXTREME_PEAK = 2;
+  STRESS_EVENT = 3;
+  STRESS_INCIDENT = 4;
+  STRESS_FUTURE_GROWTH = 5;
+}
+
+// Request for stress test
+message StressTestRequest {
+  // Base queue parameters
+  double arrival_rate_vph = 1;
+  double service_rate_vph = 2;
+  double red_time_sec = 3;
+  double cycle_time_sec = 4;
+  int32 num_lanes = 5;
+  
+  // Stress scenario
+  StressScenario scenario = 6;
+  
+  // Optional custom config
+  double volume_multiplier = 7;
+  double capacity_reduction = 8;
+  double peak_hour_factor = 9;
+  int32 projection_years = 10;
+}
+
+// Response with stress test results
+message StressTestResponse {
+  StressScenario scenario = 1;
+  string baseline_los = 2;
+  string stressed_los = 3;
+  int32 los_degradation = 4;
+  
+  double baseline_delay_sec = 5;
+  double stressed_delay_sec = 6;
+  double delay_increase_pct = 7;
+  
+  double baseline_queue_m = 8;
+  double stressed_queue_m = 9;
+  double queue_increase_pct = 10;
+  
+  bool capacity_breakdown = 11;
+  double breakdown_threshold_pct = 12;
+  
+  repeated string recommendations = 13;
+  string error_message = 14;
+}
+
+// Request for all scenarios
+message StressAllRequest {
+  double arrival_rate_vph = 1;
+  double service_rate_vph = 2;
+  double red_time_sec = 3;
+  double cycle_time_sec = 4;
+  int32 num_lanes = 5;
+}
+
+// Response with all scenario results
+message StressAllResponse {
+  repeated StressTestResponse results = 1;
+  string error_message = 2;
+}
+
+// Request for breakdown point detection
+message BreakdownRequest {
+  double arrival_rate_vph = 1;
+  double service_rate_vph = 2;
+  double red_time_sec = 3;
+  double cycle_time_sec = 4;
+  int32 num_lanes = 5;
+  double max_multiplier = 6;       // Maximum multiplier to test
+  double step = 7;                 // Step size for multiplier
+}
+
+// Response with breakdown point
+message BreakdownResponse {
+  double breakdown_multiplier = 1;  // Multiplier at which v/c >= 1.0
+  string error_message = 2;
+}

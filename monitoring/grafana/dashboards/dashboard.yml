@@ -1,0 +1,13 @@
+# AXIOM Urban V4.0 - Grafana Dashboard Provisioning
+apiVersion: 1
+
+providers:
+  - name: 'AXIOM Urban Dashboards'
+    orgId: 1
+    folder: 'AXIOM Urban'
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards
+      foldersFromFilesStructure: false

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ report_title or "AXIOM Urban Consolidated Report" }}</title>
+  <style>
+    @page { size: A4; margin: 1.7cm; }
+    body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; font-size: 11px; line-height: 1.4; }
+    h1, h2, h3 { margin: 0 0 8px 0; }
+    h1 { font-size: 24px; }
+    .axiom-icon { width: 34px; height: 34px; }
+    .page-brand-mark {
+      position: fixed;
+      top: 0.2cm;
+      left: 0.3cm;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.3;
+      z-index: 0;
+    }
+    .page-brand-mark .wordmark {
+      font-size: 8px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .cover-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    h2 { font-size: 15px; border-bottom: 1px solid #d1d5db; padding-bottom: 5px; margin-top: 22px; }
+    h3 { font-size: 12px; margin-top: 14px; }
+    .cover {
+      padding: 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: linear-gradient(160deg, #e2e8f0 0%, #f8fafc 100%);
+      margin-bottom: 16px;
+    }
+    .muted { color: #6b7280; }
+    .toc ol { margin: 0; padding-left: 18px; }
+    .summary-box {
+      border-left: 4px solid #2563eb;
+      background: #eff6ff;
+      padding: 10px 12px;
+      margin: 10px 0;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; }
+    th, td { border: 1px solid #e5e7eb; padding: 6px 8px; vertical-align: top; }
+    th { background: #f3f4f6; text-transform: uppercase; font-size: 10px; letter-spacing: 0.04em; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+    }
+    .grade-a { background: #dcfce7; border-color: #86efac; }
+    .grade-b { background: #ecfccb; border-color: #bef264; }
+    .grade-c { background: #fef9c3; border-color: #fde047; }
+    .grade-f { background: #fee2e2; border-color: #fca5a5; }
+    .annex { page-break-before: always; }
+    .point-block { border: 1px solid #d1d5db; border-radius: 6px; padding: 10px; margin: 10px 0; }
+    .small { font-size: 10px; }
+    .footnote { color: #4b5563; font-size: 9px; }
+  </style>
+</head>
+<body>
+  <div class="page-brand-mark">
+    <svg class="axiom-icon" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="axiom-gradient-master" x1="100" y1="0" x2="100" y2="200" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#A5F3FC" />
+          <stop offset="100%" stop-color="#0891B2" />
+        </linearGradient>
+        <filter id="glow-master" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2" result="blur" />
+          <feComposite in="SourceGraphic" in2="blur" operator="over" />
+        </filter>
+      </defs>
+      <g filter="url(#glow-master)">
+        <g>
+          <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+        </g>
+        <g transform="rotate(120 100 100)">
+          <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+        </g>
+        <g transform="rotate(240 100 100)">
+          <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-master)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+        </g>
+      </g>
+    </svg>
+    <span class="wordmark">Axiom Urban</span>
+  </div>
+  <div class="cover">
+    <div class="cover-brand">
+      <svg class="axiom-icon" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="axiom-gradient-master-cover" x1="100" y1="0" x2="100" y2="200" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#A5F3FC" />
+            <stop offset="100%" stop-color="#0891B2" />
+          </linearGradient>
+          <filter id="glow-master-cover" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          </filter>
+        </defs>
+        <g filter="url(#glow-master-cover)">
+          <g>
+            <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          </g>
+          <g transform="rotate(120 100 100)">
+            <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          </g>
+          <g transform="rotate(240 100 100)">
+            <path d="M91.34 95L100 90L108.66 95" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M82.68 90L100 80L117.32 90" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M74.02 85L100 70L125.98 85" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M65.36 80L100 60L134.64 80" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M56.7 75L100 50L143.3 75" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M48.04 70L100 40L151.96 70" stroke="url(#axiom-gradient-master-cover)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          </g>
+        </g>
+      </svg>
+      <h1>Axiom Urban</h1>
+    </div>
+    <div class="muted">Consolidated Master Report</div>
+    <div class="small">Generated: {{ generated_at }}</div>
+    <div class="small">Locations: {{ point_count }}</div>
+    <div class="summary-box">{{ summary }}</div>
+  </div>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ol>
+      <li>Cross-Location KPI Summary</li>
+      <li>Geometry Fidelity Comparison</li>
+      <li>Risk Ranking</li>
+      <li>Citation Coverage</li>
+      {% if include_annexes %}<li>Annexes: Per-Location Detail</li>{% endif %}
+    </ol>
+  </div>
+
+  <h2>1. Cross-Location KPI Summary</h2>
+  <table>
+    <tr>
+      <th>Location</th>
+      <th>Compliance</th>
+      <th>Delay Reduction</th>
+      <th>Queue Reduction</th>
+      <th>Throughput Gain</th>
+      <th>Accident Reduction</th>
+    </tr>
+    {% for row in kpi_rows %}
+    <tr>
+      <td>{{ row.location_label }}</td>
+      <td>{{ row.compliance_score if row.compliance_score is not none else "N/A" }}</td>
+      <td>{{ row.delay_reduction_pct if row.delay_reduction_pct is not none else "N/A" }}%</td>
+      <td>{{ row.queue_reduction_pct if row.queue_reduction_pct is not none else "N/A" }}%</td>
+      <td>{{ row.throughput_gain_pct if row.throughput_gain_pct is not none else "N/A" }}%</td>
+      <td>{{ row.accident_reduction_pct if row.accident_reduction_pct is not none else "N/A" }}%</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h2>2. Geometry Fidelity Comparison</h2>
+  <table>
+    <tr>
+      <th>Location</th>
+      <th>Mode</th>
+      <th>Grade</th>
+      <th>Coverage</th>
+      <th>Mean Offset</th>
+      <th>Max Offset</th>
+      <th>Node Snap</th>
+      <th>Fallback</th>
+    </tr>
+    {% for row in fidelity_rows %}
+    {% set grade = (row.grade or "F")|upper %}
+    <tr>
+      <td>{{ row.location_label }}</td>
+      <td>{{ row.mode }}</td>
+      <td>
+        <span class="badge {% if grade == 'A' %}grade-a{% elif grade == 'B' %}grade-b{% elif grade == 'C' %}grade-c{% else %}grade-f{% endif %}">
+          {{ grade }}
+        </span>
+      </td>
+      <td>{{ row.coverage_pct if row.coverage_pct is not none else "N/A" }}%</td>
+      <td>{{ row.mean_offset_m if row.mean_offset_m is not none else "N/A" }} m</td>
+      <td>{{ row.max_offset_m if row.max_offset_m is not none else "N/A" }} m</td>
+      <td>{{ row.node_snap_rate_pct if row.node_snap_rate_pct is not none else "N/A" }}%</td>
+      <td>{{ "Yes" if row.fallback else "No" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h2>3. Risk Ranking</h2>
+  <table>
+    <tr>
+      <th>Rank</th>
+      <th>Location</th>
+      <th>Delay Reduction</th>
+      <th>Compliance</th>
+    </tr>
+    {% for row in risk_rows %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ row.location_label }}</td>
+      <td>{{ row.delay_reduction_pct if row.delay_reduction_pct is not none else "N/A" }}%</td>
+      <td>{{ row.compliance_score if row.compliance_score is not none else "N/A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h2>4. Citation Coverage</h2>
+  <table>
+    <tr>
+      <th>Total Claims</th>
+      <th>Claims With Citations</th>
+      <th>Coverage</th>
+    </tr>
+    <tr>
+      <td>{{ citation_summary.claims_total }}</td>
+      <td>{{ citation_summary.claims_with_citation }}</td>
+      <td>{{ citation_summary.coverage_pct }}%</td>
+    </tr>
+  </table>
+  <div class="footnote">Coverage is calculated from claim-level evidence entries in each location report.</div>
+
+  {% if include_annexes %}
+  <div class="annex">
+    <h2>5. Annexes: Per-Location Detail</h2>
+    {% for point in points %}
+    <div class="point-block">
+      {% include "report_point_annex.html" %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "notes": [
+    "This file provides a minimal PWD/DSR-style rate catalog for the built-in India cost model.",
+    "Replace/extend these items with the correct state DSR schedule for your deployment (codes/units/rates)."
+  ],
+  "items": [
+    {
+      "code": "EW-004",
+      "description": "Sub-grade preparation and compaction",
+      "unit": "sqm",
+      "base_rate_inr": 150,
+      "category": "earthwork",
+      "specification": "Compaction + trimming; excludes major excavation"
+    },
+    {
+      "code": "PV-001",
+      "description": "Granular Sub-Base (GSB) layer",
+      "unit": "sqm",
+      "base_rate_inr": 600,
+      "category": "pavement",
+      "specification": "GSB supply, spreading and compaction (typical)"
+    },
+    {
+      "code": "PV-002",
+      "description": "Wet Mix Macadam (WMM) base",
+      "unit": "sqm",
+      "base_rate_inr": 950,
+      "category": "pavement",
+      "specification": "WMM base course (typical)"
+    },
+    {
+      "code": "PV-003",
+      "description": "Dense Bituminous Macadam (DBM) layer",
+      "unit": "sqm",
+      "base_rate_inr": 1300,
+      "category": "pavement",
+      "specification": "DBM binder course (typical)"
+    },
+    {
+      "code": "PV-004",
+      "description": "Bituminous Concrete (BC) layer",
+      "unit": "sqm",
+      "base_rate_inr": 1100,
+      "category": "pavement",
+      "specification": "BC wearing course (typical)"
+    },
+    {
+      "code": "PV-005",
+      "description": "Prime coat",
+      "unit": "sqm",
+      "base_rate_inr": 45,
+      "category": "pavement",
+      "specification": "Prime coat application (typical)"
+    },
+    {
+      "code": "PV-006",
+      "description": "Tack coat",
+      "unit": "sqm",
+      "base_rate_inr": 30,
+      "category": "pavement",
+      "specification": "Tack coat application (typical)"
+    },
+    {
+      "code": "PV-007",
+      "description": "Pavement Quality Concrete (PQC) layer",
+      "unit": "sqm",
+      "base_rate_inr": 2500,
+      "category": "pavement",
+      "specification": "Rigid pavement PQC (typical)"
+    },
+    {
+      "code": "PV-008",
+      "description": "Dry Lean Concrete (DLC) layer",
+      "unit": "sqm",
+      "base_rate_inr": 950,
+      "category": "pavement",
+      "specification": "Rigid pavement DLC (typical)"
+    },
+
+    {
+      "code": "SG-001",
+      "description": "Vehicle signal head (3-aspect LED)",
+      "unit": "each",
+      "base_rate_inr": 25000,
+      "category": "signaling",
+      "specification": "LED signal head with housing"
+    },
+    {
+      "code": "SG-002",
+      "description": "Pedestrian signal head",
+      "unit": "each",
+      "base_rate_inr": 14000,
+      "category": "signaling",
+      "specification": "Pedestrian aspect head"
+    },
+    {
+      "code": "SG-003",
+      "description": "8-phase traffic signal controller",
+      "unit": "each",
+      "base_rate_inr": 950000,
+      "category": "signaling",
+      "specification": "Controller cabinet + controller unit"
+    },
+    {
+      "code": "SG-004",
+      "description": "4-phase traffic signal controller",
+      "unit": "each",
+      "base_rate_inr": 650000,
+      "category": "signaling",
+      "specification": "Controller cabinet + controller unit"
+    },
+    {
+      "code": "SG-005",
+      "description": "Signal pole 6m",
+      "unit": "each",
+      "base_rate_inr": 35000,
+      "category": "signaling",
+      "specification": "GI pole including base plate (typical)"
+    },
+    {
+      "code": "SG-006",
+      "description": "Pedestrian pole 4m",
+      "unit": "each",
+      "base_rate_inr": 22000,
+      "category": "signaling",
+      "specification": "GI pole including base plate (typical)"
+    },
+    {
+      "code": "SG-007",
+      "description": "Signal cable",
+      "unit": "m",
+      "base_rate_inr": 180,
+      "category": "signaling",
+      "specification": "Multi-core cable supply and laying (typical)"
+    },
+    {
+      "code": "SG-008",
+      "description": "Loop detector",
+      "unit": "each",
+      "base_rate_inr": 12000,
+      "category": "signaling",
+      "specification": "Inductive loop detector (typical)"
+    },
+    {
+      "code": "SG-009",
+      "description": "Countdown timer",
+      "unit": "each",
+      "base_rate_inr": 9000,
+      "category": "signaling",
+      "specification": "Countdown display (typical)"
+    },
+
+    {
+      "code": "MK-001",
+      "description": "Thermoplastic line marking",
+      "unit": "sqm",
+      "base_rate_inr": 280,
+      "category": "markings",
+      "specification": "Thermoplastic with glass beads (typical)"
+    },
+    {
+      "code": "MK-003",
+      "description": "Road marking paint",
+      "unit": "sqm",
+      "base_rate_inr": 85,
+      "category": "markings",
+      "specification": "Paint marking (typical)"
+    },
+    {
+      "code": "MK-005",
+      "description": "Road stud / cat eye",
+      "unit": "each",
+      "base_rate_inr": 400,
+      "category": "markings",
+      "specification": "Reflective road stud (typical)"
+    },
+    {
+      "code": "MK-006",
+      "description": "Zebra crossing marking",
+      "unit": "sqm",
+      "base_rate_inr": 320,
+      "category": "markings",
+      "specification": "Zebra thermoplastic (typical)"
+    },
+    {
+      "code": "MK-007",
+      "description": "Directional arrow marking",
+      "unit": "each",
+      "base_rate_inr": 750,
+      "category": "markings",
+      "specification": "Arrow marking (typical)"
+    },
+
+    {
+      "code": "ST-001",
+      "description": "Kerb stone (including laying)",
+      "unit": "m",
+      "base_rate_inr": 450,
+      "category": "structures",
+      "specification": "Kerb stone / precast kerb (typical)"
+    },
+    {
+      "code": "ST-002",
+      "description": "Median barrier / raised median",
+      "unit": "m",
+      "base_rate_inr": 1300,
+      "category": "structures",
+      "specification": "Raised median / barrier (typical)"
+    },
+    {
+      "code": "ST-003",
+      "description": "Traffic island (lump sum)",
+      "unit": "each",
+      "base_rate_inr": 65000,
+      "category": "structures",
+      "specification": "Splitter island / channelization (concept)"
+    },
+    {
+      "code": "ST-006",
+      "description": "Bollard",
+      "unit": "each",
+      "base_rate_inr": 1800,
+      "category": "structures",
+      "specification": "Reflective bollard (typical)"
+    }
+  ],
+  "states": {
+    "KA": {
+      "name": "Karnataka",
+      "dsr_year": 2024,
+      "source": "Sample DSR-style catalog (replace with Karnataka PWD DSR)",
+      "multiplier": 1.05
+    },
+    "MH": {
+      "name": "Maharashtra",
+      "dsr_year": 2024,
+      "source": "Sample DSR-style catalog (replace with state PWD DSR)",
+      "multiplier": 1.00
+    },
+    "DL": {
+      "name": "Delhi",
+      "dsr_year": 2024,
+      "source": "Sample DSR-style catalog (replace with state PWD DSR)",
+      "multiplier": 1.12
+    }
+  }
+}
+

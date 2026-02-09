@@ -1,0 +1,80 @@
+# AXIOM Urban V4.0 - Codecov Configuration
+
+coverage:
+  status:
+    project:
+      default:
+        target: 80%
+        threshold: 1%
+        base: auto
+    patch:
+      default:
+        target: 80%
+        threshold: 1%
+        base: auto
+
+comment:
+  layout: "reach, diff, flags, files"
+  behavior: default
+  require_changes: false
+
+ignore:
+  - "**/tests/**"
+  - "**/test_*.py"
+  - "**/*_test.py"
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - "**/migrations/**"
+  - "**/alembic/**"
+  - "**/__pycache__/**"
+  - "**/node_modules/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "**/coverage/**"
+  - "**/htmlcov/**"
+
+flag_management:
+  default_rules:
+    carryforward: true
+    status_projects: true
+    status_patches: true
+
+flags:
+  frontend:
+    paths:
+      - frontend/src/
+    carryforward: true
+  backend:
+    paths:
+      - backend/app/
+    carryforward: true
+  unittests:
+    paths:
+      - backend/tests/unit/
+      - frontend/src/test/
+    carryforward: true
+  integration:
+    paths:
+      - backend/tests/integration/
+      - frontend/src/test/integration/
+    carryforward: true
+  contract:
+    paths:
+      - tests/contract/
+    carryforward: true
+
+github_checks:
+  annotations: true
+
+parsers:
+  gcov:
+    branch_detection:
+      conditional: true
+      loop: true
+      method: false
+      macro: false
+
+codecov:
+  notify:
+    after_n_builds: 3
+    require_ci_to_pass: yes

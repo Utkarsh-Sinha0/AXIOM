@@ -1,0 +1,81 @@
+# AXIOM Urban V2.0 - Backend API Production Dockerfile
+# Multi-stage build optimized for size and security
+#
+# Build: docker build -f Dockerfile.prod -t axiom-api:latest .
+# Size target: < 400MB
+
+# Stage 1: Build dependencies
+FROM python:3.12-slim AS builder
+
+WORKDIR /build
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy and install requirements
+COPY requirements.txt .
+RUN pip wheel --no-cache-dir --no-deps --wheel-dir /build/wheels -r requirements.txt
+
+# Stage 2: Runtime
+FROM python:3.12-slim AS runtime
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONFAULTHANDLER=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+# Install runtime dependencies only
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 \
+    libpango-1.0-0 \
+    libpangocairo-1.0-0 \
+    libgdk-pixbuf2.0-0 \
+    libffi-dev \
+    shared-mime-info \
+    curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean \
+    && rm -rf /var/cache/apt/archives/*
+
+# Create non-root user with specific UID/GID
+RUN groupadd --gid 1000 axiom && \
+    useradd --uid 1000 --gid 1000 --shell /bin/bash --create-home axiom
+
+# Create required directories with proper ownership
+RUN mkdir -p /var/lib/axiom/reports && \
+    chown -R axiom:axiom /var/lib/axiom
+
+# Copy and install wheels from builder
+COPY --from=builder /build/wheels /wheels
+RUN pip install --no-cache-dir /wheels/* && rm -rf /wheels
+
+# Copy application code (no tests in production)
+COPY --chown=axiom:axiom app/ /app/app/
+COPY --chown=axiom:axiom alembic/ /app/alembic/
+COPY --chown=axiom:axiom alembic.ini /app/
+
+# Switch to non-root user
+USER axiom
+
+# Expose port
+EXPOSE 8000
+
+# Health check using curl (more reliable than httpx import)
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+    CMD curl -f http://localhost:8000/api/v1/health || exit 1
+
+# Production server with optimizations
+CMD ["python", "-m", "uvicorn", "app.main:app", \
+    "--host", "0.0.0.0", \
+    "--port", "8000", \
+    "--workers", "2", \
+    "--loop", "uvloop", \
+    "--http", "httptools", \
+    "--no-access-log"]
